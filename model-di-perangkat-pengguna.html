@@ -1,0 +1,1142 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:," />
+<title>Model di Perangkat Pengguna</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#eef2f3; --surface:#ffffff; --surface2:#e3ebec; --ink:#0d1f24; --muted:#52686e;
+    --line:#c9d6d8; --accent:#0b7285; --accent-ink:#ffffff; --accent-soft:#d7ecee;
+    --lime:#5c940d; --amber-bg:#fff3d6; --amber-ink:#7a5200; --amber-line:#e6c25a;
+    --red-bg:#fde8e8; --red-ink:#8c1d1d; --ok:#2b7a3d; --radius:14px; --side-w:238px;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#0a1418; --surface:#122126; --surface2:#1a2e35; --ink:#e8f1f2; --muted:#9db4ba;
+      --line:#2a4048; --accent:#2fb3c7; --accent-ink:#06222a; --accent-soft:#17363e;
+      --lime:#a9d65c; --amber-bg:#3a2f10; --amber-ink:#f2cd72; --amber-line:#7a5f1a;
+      --red-bg:#3d1717; --red-ink:#f3a3a3; --ok:#7cc98f;
+    }
+  }
+  *{box-sizing:border-box}
+  @media (prefers-reduced-motion: reduce){ *{transition:none!important} }
+  html,body{height:100%}
+  body{
+    margin:0; background:var(--bg); color:var(--ink); overflow:hidden;
+    font-family:"Plus Jakarta Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+    line-height:1.45; font-size:15px;
+  }
+  /* Kerangka satu layar: menu samping + isi; halaman tidak scroll panjang */
+  .wrap{height:100vh;height:100dvh;display:flex;max-width:1280px;margin:0 auto}
+
+  /* ---------- Menu samping ---------- */
+  .sidenav{
+    flex:none;width:var(--side-w);display:flex;flex-direction:column;min-height:0;
+    background:var(--surface);border-right:1px solid var(--line);padding:14px 10px 10px;
+  }
+  .brand{padding:2px 8px 10px;border-bottom:1px solid var(--line);margin-bottom:8px}
+  .brand h1{font-size:1rem;line-height:1.25;margin:0;letter-spacing:-.01em}
+  .brand p{color:var(--muted);font-size:.8rem;margin:3px 0 0}
+  .brand strong{color:var(--accent)}
+  .menu{flex:1;min-height:0;overflow-y:auto;scrollbar-width:thin;padding-bottom:6px}
+  .menu-group{font-size:.7rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:12px 8px 4px}
+  .menu-group:first-child{margin-top:2px}
+  .navtab{
+    display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;
+    font:inherit;font-weight:600;cursor:pointer;min-height:42px;padding:8px 10px;border-radius:10px;
+    background:transparent;color:var(--ink);border:1.5px solid transparent;font-size:.9rem;text-align:left;
+  }
+  .navtab:hover{background:var(--surface2)}
+  .navtab[aria-selected="true"]{background:var(--accent);color:var(--accent-ink)}
+  .navtab .tag{font-size:.66rem;font-weight:800;padding:2px 7px;border-radius:999px;background:var(--accent-soft);color:var(--accent);white-space:nowrap}
+  .navtab[aria-selected="true"] .tag{background:var(--accent-ink);color:var(--accent)}
+  .side-foot{flex:none;border-top:1px solid var(--line);padding:9px 8px 2px;font-size:.78rem;color:var(--muted)}
+  .side-foot strong{color:var(--ink)}
+
+  /* ---------- Area isi ---------- */
+  .content{flex:1;min-width:0;display:flex;flex-direction:column;min-height:0}
+  .panel{flex:1;min-height:0;overflow-y:auto;padding:16px 14px calc(16px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));scrollbar-width:thin}
+  .panel[hidden]{display:none}
+  .panel > .inner{max-width:760px;margin:0 auto}
+  h2{font-size:1.15rem;margin:0 0 4px}
+  h3{font-size:.96rem;margin:0 0 4px}
+  p{margin:0 0 8px}
+  .muted{color:var(--muted)}
+  .small{font-size:.84rem}
+
+  @media (max-width:760px){
+    /* HP: tab samping selalu terlihat sebagai rel menu sempit di kiri,
+       daftarnya bisa digeser di dalam rel; isi di kanan tetap satu layar. */
+    .sidenav{width:104px;padding:10px 6px calc(8px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+    .brand{padding:0 4px 8px;margin-bottom:4px}
+    .brand h1{font-size:.8rem}
+    .brand p{display:none}
+    .menu-group{font-size:.6rem;margin:10px 4px 3px}
+    .navtab{font-size:.72rem;line-height:1.2;min-height:46px;padding:7px 6px;border-radius:9px;overflow-wrap:anywhere}
+    .navtab .tag{display:none}
+    .side-foot{display:none}
+    .panel{padding:14px 12px calc(16px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+    h2{font-size:1.05rem}
+  }
+
+  /* Sub-tab di dalam panel */
+  .subtabs{display:flex;gap:6px;margin:8px 0 10px;flex-wrap:wrap}
+  .subtab,.plantab{
+    font:inherit;font-weight:700;cursor:pointer;min-height:42px;padding:8px 14px;border-radius:999px;
+    background:var(--surface);color:var(--ink);border:1.5px solid var(--line);font-size:.88rem;flex:1;
+  }
+  .subtab[aria-selected="true"],.plantab[aria-selected="true"]{
+    background:var(--accent);color:var(--accent-ink);border-color:var(--accent);
+  }
+  .subpane[hidden]{display:none}
+  .card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:14px}
+  .card + .card{margin-top:10px}
+  .mono{font-family:"IBM Plex Mono",ui-monospace,monospace}
+  dl.specs{margin:4px 0}
+  dl.specs div{display:flex;justify-content:space-between;gap:14px;padding:7px 0;border-bottom:1px dashed var(--line)}
+  dl.specs div:last-child{border-bottom:none}
+  dl.specs dt{color:var(--muted);font-size:.88rem}
+  dl.specs dd{margin:0;font-weight:600;text-align:right;font-size:.88rem;overflow-wrap:anywhere}
+  .tiers{display:grid;grid-template-columns:1fr;gap:8px;margin:8px 0}
+  @media(min-width:640px){ .tiers{grid-template-columns:repeat(3,1fr)} }
+  .tier{
+    text-align:left;background:var(--surface);color:var(--ink);border:2px solid var(--line);
+    border-radius:12px;padding:9px 12px;cursor:pointer;font:inherit;width:100%;
+  }
+  .tier[aria-checked="true"]{border-color:var(--accent);background:var(--accent-soft)}
+  .tier .tname{font-weight:800;display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+  .tier .tsub{color:var(--muted);font-size:.83rem}
+  .tier .tmeta{font-family:"IBM Plex Mono",monospace;font-size:.74rem;margin-top:3px;color:var(--muted)}
+  .pill{font-size:.68rem;font-weight:700;padding:2px 8px;border-radius:999px;background:var(--accent);color:var(--accent-ink)}
+  .pill.soft{background:var(--surface2);color:var(--muted);border:1px solid var(--line)}
+  .notice{border-radius:12px;padding:10px 12px;font-size:.88rem;margin:8px 0;border:1px solid var(--line);background:var(--surface2)}
+  .notice.warn{background:var(--amber-bg);color:var(--amber-ink);border-color:var(--amber-line)}
+  .notice.err{background:var(--red-bg);color:var(--red-ink);border-color:var(--red-ink)}
+  .notice.ok{background:var(--accent-soft)}
+  .notice[hidden]{display:none}
+  label{font-weight:600;font-size:.9rem;display:block;margin-bottom:5px}
+  textarea,input[type="email"],input[type="password"],input[type="text"]{
+    width:100%;font:inherit;color:var(--ink);background:var(--surface);
+    border:1.5px solid var(--line);border-radius:12px;padding:10px 12px;min-height:44px;
+  }
+  textarea{resize:none;height:62px}
+  textarea:focus,input:focus{outline:2px solid var(--accent);outline-offset:1px;border-color:var(--accent)}
+  .chips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+  .chip{
+    font:inherit;font-size:.82rem;padding:7px 12px;min-height:36px;border-radius:999px;cursor:pointer;
+    background:var(--surface);color:var(--ink);border:1px solid var(--line);
+  }
+  .btn{
+    font:inherit;font-weight:700;cursor:pointer;border-radius:12px;border:1.5px solid var(--accent);
+    padding:11px 18px;min-height:46px;background:var(--accent);color:var(--accent-ink);
+  }
+  .btn:disabled{opacity:.55;cursor:not-allowed}
+  .btn.ghost{background:transparent;color:var(--accent)}
+  .btn.wide{width:100%}
+  .row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+  .row .btn{flex:1}
+  .progress{height:8px;border-radius:999px;background:var(--surface2);border:1px solid var(--line);overflow:hidden;margin:8px 0 4px}
+  .progress > div{height:100%;width:0%;background:var(--accent);transition:width .25s}
+  .status{font-size:.86rem;color:var(--muted);min-height:1.3em;margin:0}
+  .status strong{color:var(--ink)}
+  .coba-flex{display:flex;flex-direction:column;height:100%}
+  .output{
+    flex:1;min-height:96px;overflow-y:auto;background:var(--surface2);border:1px solid var(--line);
+    border-radius:12px;padding:12px;white-space:pre-wrap;overflow-wrap:anywhere;margin-top:8px;
+  }
+  .output.empty{color:var(--muted)}
+  .quick{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0}
+  @media(min-width:640px){ .quick{grid-template-columns:repeat(4,1fr)} }
+  .quick button{
+    font:inherit;text-align:left;cursor:pointer;background:var(--surface);color:var(--ink);
+    border:1.5px solid var(--line);border-radius:12px;padding:11px 12px;min-height:64px;
+  }
+  .quick button strong{display:block;font-size:.92rem}
+  .quick button span{color:var(--muted);font-size:.8rem}
+  .flow{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0}
+  @media(min-width:820px){ .flow{grid-template-columns:repeat(4,1fr)} }
+  .flow .step{background:var(--surface);border:1.5px solid var(--line);border-radius:12px;padding:10px}
+  .flow .step.now{border-color:var(--lime)}
+  .step .snum{font-family:"IBM Plex Mono",monospace;font-size:.7rem;color:var(--muted)}
+  .step .sname{font-weight:800;margin:1px 0;font-size:.94rem}
+  .step p{font-size:.82rem;color:var(--muted);margin:0}
+  .quota{background:var(--amber-bg);color:var(--amber-ink);border:1.5px solid var(--amber-line);border-radius:var(--radius);padding:12px 14px;margin-top:8px}
+  .quota .bar{height:10px;border-radius:999px;background:var(--surface);border:1px solid var(--amber-line);overflow:hidden;margin:8px 0 4px}
+  .quota .bar > div{height:100%;width:73%;background:var(--amber-line)}
+  .quota .qmeta{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;font-size:.82rem;font-weight:600}
+  .plantabs{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:8px 0 10px}
+  .plantab{padding:8px 4px;font-size:.86rem}
+  .plan{background:var(--surface);border:1.5px solid var(--line);border-radius:var(--radius);padding:14px}
+  .plan.featured{border-color:var(--accent)}
+  .plan[hidden]{display:none}
+  .plan .pname{font-weight:800;font-size:1.05rem;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+  .plan .price{font-size:1.4rem;font-weight:800;margin:6px 0 0}
+  .plan .price small{font-size:.82rem;font-weight:500;color:var(--muted)}
+  .plan .pnote{font-size:.83rem;color:var(--muted);margin-bottom:4px}
+  .save{display:inline-block;font-size:.74rem;font-weight:800;padding:2px 8px;border-radius:999px;background:var(--accent-soft);color:var(--ok);border:1px solid var(--ok);white-space:nowrap}
+  .plan ul,.ticks{list-style:none;margin:6px 0 12px;padding:0;font-size:.9rem}
+  .plan li,.ticks li{padding:5px 0 5px 24px;position:relative;border-bottom:1px dashed var(--line)}
+  .plan li:last-child,.ticks li:last-child{border-bottom:none}
+  .plan li::before,.ticks li::before{content:"✓";position:absolute;left:2px;color:var(--ok);font-weight:800}
+  .plan li.no{color:var(--muted)}
+  .plan li.no::before{content:"—";color:var(--muted)}
+  .plan .btn{width:100%}
+  table{width:100%;table-layout:fixed;border-collapse:collapse;font-size:.76rem;margin-top:8px;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden}
+  th,td{padding:6px 5px;text-align:left;border-bottom:1px solid var(--line);vertical-align:top;overflow-wrap:anywhere}
+  table .save{white-space:normal}
+  thead th{background:var(--surface2);font-size:.8rem}
+  tbody th{font-weight:600;color:var(--muted);width:27%}
+  tr:last-child td,tr:last-child th{border-bottom:none}
+  .field{margin-bottom:10px}
+  ol.tight,ul.tight{margin:6px 0;padding-left:20px;font-size:.92rem}
+  ol.tight li,ul.tight li{margin-bottom:6px}
+  details{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:11px 13px;margin-bottom:8px}
+  details summary{font-weight:700;cursor:pointer;min-height:24px}
+  details p{margin:7px 0 0;color:var(--muted);font-size:.9rem}
+  .qris-box{
+    border:2px dashed var(--line);border-radius:var(--radius);background:var(--surface2);
+    padding:22px 14px;text-align:center;color:var(--muted);margin:10px 0;
+  }
+  .qris-box strong{color:var(--ink);display:block;font-size:1rem;margin-bottom:3px}
+  .avatar{
+    width:52px;height:52px;border-radius:50%;background:var(--accent-soft);color:var(--accent);
+    display:flex;align-items:center;justify-content:center;font-weight:800;font-size:1.2rem;flex:none;
+  }
+  a{color:var(--accent)}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- ================= MENU SAMPING ================= -->
+  <aside class="sidenav" id="sidenav" aria-label="Menu samping">
+    <div class="brand">
+      <h1>Model AI di perangkatmu</h1>
+      <p><strong>Gratis tanpa daftar</strong> · teks tidak keluar dari HP/PC ini.</p>
+    </div>
+    <nav class="menu" role="tablist" aria-label="Pilihan halaman" aria-orientation="vertical" id="navtabs">
+      <div class="menu-group">Utama</div>
+      <button type="button" class="navtab" role="tab" id="tab-beranda" aria-controls="panel-beranda" aria-selected="true" data-panel="panel-beranda">Beranda</button>
+      <button type="button" class="navtab" role="tab" id="tab-coba" aria-controls="panel-coba" aria-selected="false" data-panel="panel-coba">Coba Model <span class="tag">Gratis</span></button>
+      <button type="button" class="navtab" role="tab" id="tab-perangkat" aria-controls="panel-perangkat" aria-selected="false" data-panel="panel-perangkat">Perangkat &amp; Tingkat</button>
+
+      <div class="menu-group">Paket &amp; Upgrade</div>
+      <button type="button" class="navtab" role="tab" id="tab-paket" aria-controls="panel-paket" aria-selected="false" data-panel="panel-paket">Paket</button>
+      <button type="button" class="navtab" role="tab" id="tab-upgrade-vip" aria-controls="panel-upgrade-vip" aria-selected="false" data-panel="panel-upgrade-vip">Upgrade VIP <span class="tag">Contoh</span></button>
+      <button type="button" class="navtab" role="tab" id="tab-upgrade-vvip" aria-controls="panel-upgrade-vvip" aria-selected="false" data-panel="panel-upgrade-vvip">Upgrade VVIP <span class="tag">Contoh</span></button>
+      <button type="button" class="navtab" role="tab" id="tab-perbandingan" aria-controls="panel-perbandingan" aria-selected="false" data-panel="panel-perbandingan">Perbandingan</button>
+      <button type="button" class="navtab" role="tab" id="tab-kuota" aria-controls="panel-kuota" aria-selected="false" data-panel="panel-kuota">Kuota 100 Pertama</button>
+      <button type="button" class="navtab" role="tab" id="tab-qris" aria-controls="panel-qris" aria-selected="false" data-panel="panel-qris">Cara Bayar QRIS</button>
+
+      <div class="menu-group">Akun</div>
+      <button type="button" class="navtab" role="tab" id="tab-daftar" aria-controls="panel-daftar" aria-selected="false" data-panel="panel-daftar">Daftar Akun <span class="tag">Contoh</span></button>
+      <button type="button" class="navtab" role="tab" id="tab-masuk" aria-controls="panel-masuk" aria-selected="false" data-panel="panel-masuk">Masuk</button>
+      <button type="button" class="navtab" role="tab" id="tab-akun-saya" aria-controls="panel-akun-saya" aria-selected="false" data-panel="panel-akun-saya">Akun Saya</button>
+
+      <div class="menu-group">Lainnya</div>
+      <button type="button" class="navtab" role="tab" id="tab-bantuan" aria-controls="panel-bantuan" aria-selected="false" data-panel="panel-bantuan">Bantuan</button>
+      <button type="button" class="navtab" role="tab" id="tab-info" aria-controls="panel-info" aria-selected="false" data-panel="panel-info">Info</button>
+    </nav>
+    <div class="side-foot">Posisi kamu: <strong>Gratis, tanpa akun</strong><br>Akun &amp; pembayaran masih contoh desain.</div>
+  </aside>
+
+  <!-- ================= ISI ================= -->
+  <div class="content">
+
+    <!-- Beranda -->
+    <section class="panel" id="panel-beranda" role="tabpanel" aria-labelledby="tab-beranda">
+      <div class="inner">
+        <h2>Model AI jalan di HP / PC kamu sendiri</h2>
+        <p class="muted small">Tanpa server inferensi: yang bekerja perangkatmu sendiri, jadi tingkat gratisnya benar-benar gratis dan teksmu tidak dikirim ke mana pun. Pilih dari menu samping di sebelah kiri.</p>
+        <div class="card">
+          <dl class="specs">
+            <div><dt>Perangkat terdeteksi</dt><dd id="beranda-jenis">Memeriksa…</dd></div>
+            <div><dt>Mesin model</dt><dd id="beranda-mesin">Memeriksa…</dd></div>
+            <div><dt>Tingkat otomatis</dt><dd id="beranda-tingkat">Memeriksa…</dd></div>
+            <div><dt>Paket kamu sekarang</dt><dd>Gratis, tanpa akun</dd></div>
+          </dl>
+          <div class="row" style="margin-top:10px">
+            <button type="button" class="btn" data-goto="panel-coba">Coba model sekarang</button>
+            <button type="button" class="btn ghost" data-goto="panel-perangkat">Lihat spek &amp; tingkat</button>
+          </div>
+        </div>
+        <div class="quick" aria-label="Pintasan">
+          <button type="button" data-goto="panel-paket"><strong>Paket</strong><span>Gratis sampai VVIP</span></button>
+          <button type="button" data-goto="panel-upgrade-vip"><strong>Upgrade VIP</strong><span>Contoh alur &amp; harga</span></button>
+          <button type="button" data-goto="panel-daftar"><strong>Daftar Akun</strong><span>Contoh formulir gratis</span></button>
+          <button type="button" data-goto="panel-kuota"><strong>Kuota 100 Pertama</strong><span>Sekali beli, selamanya</span></button>
+        </div>
+        <div class="notice warn"><strong>Yang sudah jalan:</strong> deteksi spek dan model gratis di perangkat ini. <strong>Yang masih contoh desain:</strong> daftar akun, masuk, upgrade VIP/VVIP, dan pembayaran QRIS — belum aktif.</div>
+      </div>
+    </section>
+
+    <!-- Coba Model -->
+    <section class="panel" id="panel-coba" role="tabpanel" aria-labelledby="tab-coba" hidden>
+      <div class="inner coba-flex">
+        <h2>Coba modelnya sekarang</h2>
+        <p class="muted small">Model kecil sungguhan (SmolLM2, open-source) diunduh sekali lalu jalan di browser ini. Kemampuan bahasa Indonesianya terbatas — ini bukti konsep, bukan pengganti model besar.</p>
+        <label for="prompt">Tulis pertanyaan atau perintah</label>
+        <textarea id="prompt" placeholder="Contoh: Jelaskan dengan singkat kenapa langit berwarna biru.">Jelaskan dengan singkat kenapa langit berwarna biru.</textarea>
+        <div class="chips" aria-label="Contoh pertanyaan">
+          <button type="button" class="chip" data-prompt="Jelaskan dengan singkat kenapa langit berwarna biru.">Kenapa langit biru?</button>
+          <button type="button" class="chip" data-prompt="Buatkan pantun empat baris tentang kopi pagi.">Pantun kopi pagi</button>
+          <button type="button" class="chip" data-prompt="Sebutkan tiga tips hemat listrik di rumah.">Tips hemat listrik</button>
+          <button type="button" class="chip" data-prompt="What is the capital of Indonesia and one fact about it?">Capital of Indonesia</button>
+        </div>
+        <div class="row">
+          <button type="button" class="btn" id="jalankan">Jalankan di perangkat ini</button>
+          <span class="status" id="ringkas-tingkat"></span>
+        </div>
+        <div class="progress" aria-hidden="true"><div id="bar"></div></div>
+        <p class="status" id="status" role="status" aria-live="polite">Belum ada model yang dimuat. Model baru diunduh saat tombol di atas ditekan.</p>
+        <div class="notice err" id="galat" role="alert" hidden></div>
+        <div class="output empty" id="hasil" aria-label="Hasil dari model di perangkatmu">Hasil akan muncul di sini, ditulis kata demi kata oleh model di HP/PC ini.</div>
+        <p class="status" id="statistik" style="margin-top:6px"></p>
+      </div>
+    </section>
+
+    <!-- Perangkat & Tingkat -->
+    <section class="panel" id="panel-perangkat" role="tabpanel" aria-labelledby="tab-perangkat" hidden>
+      <div class="inner">
+        <h2>Perangkatmu &amp; tingkat model</h2>
+        <p class="muted small">Spek dibaca otomatis dari browser yang membuka halaman ini — HP atau PC orang lain yang membuka akan terdeteksi perangkatnya sendiri.</p>
+        <div class="subtabs" role="tablist" aria-label="Perangkat">
+          <button type="button" class="subtab" role="tab" aria-selected="true" data-subgroup="perangkat" data-subtarget="sub-spek">Spek terdeteksi</button>
+          <button type="button" class="subtab" role="tab" aria-selected="false" data-subgroup="perangkat" data-subtarget="sub-tingkat">Pilih tingkat</button>
+        </div>
+        <div class="subpane" id="sub-spek" data-subgroup="perangkat">
+          <div class="card">
+            <dl class="specs" id="specs">
+              <div><dt>Jenis perangkat</dt><dd id="sp-jenis">Memeriksa…</dd></div>
+              <div><dt>WebGPU (GPU di browser)</dt><dd id="sp-webgpu">Memeriksa…</dd></div>
+              <div><dt>GPU</dt><dd id="sp-gpu">Memeriksa…</dd></div>
+              <div><dt>RAM perkiraan</dt><dd id="sp-ram">Memeriksa…</dd></div>
+              <div><dt>Core CPU (logis)</dt><dd id="sp-core">Memeriksa…</dd></div>
+              <div><dt>Koneksi</dt><dd id="sp-koneksi">Memeriksa…</dd></div>
+              <div><dt>Layar</dt><dd id="sp-layar">Memeriksa…</dd></div>
+            </dl>
+            <div class="notice ok" id="alasan" role="status">Menentukan tingkat yang cocok untuk perangkat ini…</div>
+            <p class="muted small" style="margin:0">Spek dibaca dari browser ini, tidak dikirim ke mana pun. Browser tidak membuka spek persis: RAM hanya perkiraan terbatas, nama GPU kadang disembunyikan.</p>
+          </div>
+        </div>
+        <div class="subpane" id="sub-tingkat" data-subgroup="perangkat" hidden>
+          <p class="muted small">Yang bertanda <span class="pill">Otomatis</span> dipilih dari deteksi spek. Klik tingkat lain untuk memilih manual, termasuk di atas kemampuan perangkatmu.</p>
+          <div class="tiers" role="radiogroup" aria-label="Tingkat model" id="tiers"></div>
+          <div class="notice warn" id="peringatan" role="alert" hidden></div>
+          <div class="notice" id="info-unduh"></div>
+          <button type="button" class="btn wide" data-goto="panel-coba">Pakai tingkat ini di Coba Model</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Paket -->
+    <section class="panel" id="panel-paket" role="tabpanel" aria-labelledby="tab-paket" hidden>
+      <div class="inner">
+        <h2>Paket: satu akun, naik tingkat</h2>
+        <div class="subtabs" role="tablist" aria-label="Paket">
+          <button type="button" class="subtab" role="tab" aria-selected="true" data-subgroup="paket" data-subtarget="sub-alur">Alur &amp; kuota 100</button>
+          <button type="button" class="subtab" role="tab" aria-selected="false" data-subgroup="paket" data-subtarget="sub-harga">Harga tiap paket</button>
+        </div>
+        <div class="subpane" id="sub-alur" data-subgroup="paket">
+          <p class="muted small">VIP/VVIP bukan paket terpisah, melainkan <strong>upgrade dari akun yang sama</strong>. Riwayat dan pengaturan ikut naik.</p>
+          <div class="flow" aria-label="Alur upgrade akun">
+            <div class="step now"><div class="snum">1 · posisi kamu</div><div class="sname">Gratis, tanpa akun</div><p>Langsung pakai tingkat ringan &amp; menengah.</p></div>
+            <div class="step"><div class="snum">2 · daftar</div><div class="sname">Akun Daftar</div><p>Gratis. Riwayat tersimpan, tingkat lebih tinggi terbuka.</p></div>
+            <div class="step"><div class="snum">3 · upgrade akun</div><div class="sname">VIP</div><p>Tingkat penuh, prioritas, batas lebih besar.</p></div>
+            <div class="step"><div class="snum">4 · upgrade lagi</div><div class="sname">VVIP</div><p>Semua fitur, prioritas tertinggi, dukungan langsung.</p></div>
+          </div>
+          <div class="quota" role="note" aria-label="Aturan 100 pembeli pertama">
+            <h3>100 pembeli pertama: sekali beli, selamanya</h3>
+            <p class="small" style="margin:0">100 pertama yang upgrade ke VIP/VVIP cukup <strong>sekali beli, tanpa batas waktu</strong>. Sesudahnya jadi langganan bulanan/tahunan.</p>
+            <div class="bar" aria-hidden="true"><div></div></div>
+            <div class="qmeta"><span>Contoh sisa kuota: 73 dari 100</span><span>Contoh saja, bukan data asli</span></div>
+          </div>
+          <div class="notice warn"><strong>Desain saja, belum aktif.</strong> Akun &amp; pembayaran belum bisa dipakai; harga hanya contoh. Yang sudah jalan: tingkat gratis.</div>
+          <div class="row">
+            <button type="button" class="btn" data-goto="panel-upgrade-vip">Lihat Upgrade VIP</button>
+            <button type="button" class="btn ghost" data-goto="panel-perbandingan">Bandingkan paket</button>
+          </div>
+        </div>
+        <div class="subpane" id="sub-harga" data-subgroup="paket" hidden>
+          <div class="plantabs" role="tablist" aria-label="Pilih paket">
+            <button type="button" class="plantab" role="tab" aria-selected="false" data-plan-tab="gratis">Gratis</button>
+            <button type="button" class="plantab" role="tab" aria-selected="false" data-plan-tab="daftar">Daftar</button>
+            <button type="button" class="plantab" role="tab" aria-selected="true" data-plan-tab="vip">VIP</button>
+            <button type="button" class="plantab" role="tab" aria-selected="false" data-plan-tab="vvip">VVIP</button>
+          </div>
+          <article class="plan" data-plan-panel="gratis" hidden>
+            <div class="pname">Gratis <span class="pill soft">tanpa akun</span></div>
+            <div class="price">Rp0</div>
+            <p class="pnote">Selamanya gratis, tanpa daftar.</p>
+            <ul>
+              <li>Tingkat ringan &amp; menengah di perangkat sendiri</li>
+              <li>Pilihan otomatis sesuai spek + manual</li>
+              <li>Batas wajar pemakaian harian</li>
+              <li class="no">Riwayat &amp; pengaturan tidak tersimpan</li>
+              <li>Tingkat penuh: saat ini hanya coba demonstrasi</li>
+            </ul>
+            <button type="button" class="btn ghost" data-aksi="gratis">Kamu di sini sekarang</button>
+          </article>
+          <article class="plan" data-plan-panel="daftar" hidden>
+            <div class="pname">Akun Daftar <span class="pill soft">gratis</span></div>
+            <div class="price">Rp0</div>
+            <p class="pnote">Daftar akun gratis, tetap tanpa bayar.</p>
+            <ul>
+              <li>Semua fitur Gratis</li>
+              <li>Riwayat &amp; pengaturan tersimpan di akun</li>
+              <li>Tingkat lebih tinggi terbuka</li>
+              <li>Batas harian lebih longgar</li>
+              <li class="no">Belum termasuk prioritas antrean</li>
+            </ul>
+            <button type="button" class="btn" data-aksi="daftar">Daftar akun gratis</button>
+          </article>
+          <article class="plan featured" data-plan-panel="vip">
+            <div class="pname">VIP <span class="pill">upgrade akun</span></div>
+            <div class="price">Rp299 rb <small>sekali beli*</small></div>
+            <p class="pnote">*100 pertama, berlaku selamanya. Sesudah kuota habis: Rp49 rb/bulan atau Rp399 rb/tahun <span class="save">tahunan hemat 32%</span> dari 12× bulanan (Rp588 rb). Harga contoh.</p>
+            <ul>
+              <li>Semua fitur Akun Daftar</li>
+              <li>Tingkat penuh (model terbesar)</li>
+              <li>Prioritas saat layanan ramai</li>
+              <li>Batas pemakaian jauh lebih besar</li>
+              <li class="no">Dukungan standar, bukan langsung</li>
+            </ul>
+            <button type="button" class="btn" data-aksi="vip">Upgrade akun ke VIP</button>
+          </article>
+          <article class="plan" data-plan-panel="vvip" hidden>
+            <div class="pname">VVIP <span class="pill">upgrade dari VIP</span></div>
+            <div class="price">Rp599 rb <small>sekali beli*</small></div>
+            <p class="pnote">*100 pertama, berlaku selamanya. Sesudah kuota habis: Rp99 rb/bulan atau Rp799 rb/tahun <span class="save">tahunan hemat 33%</span> dari 12× bulanan (Rp1.188 rb). Harga contoh.</p>
+            <ul>
+              <li>Semua fitur VIP, tanpa kecuali</li>
+              <li>Prioritas tertinggi</li>
+              <li>Batas pemakaian terbesar</li>
+              <li>Dukungan langsung + fitur baru lebih dulu</li>
+            </ul>
+            <button type="button" class="btn ghost" data-aksi="vvip">Upgrade dari VIP ke VVIP</button>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Upgrade VIP -->
+    <section class="panel" id="panel-upgrade-vip" role="tabpanel" aria-labelledby="tab-upgrade-vip" hidden>
+      <div class="inner">
+        <h2>Upgrade ke VIP</h2>
+        <p class="muted small">Contoh alur upgrade — belum aktif, belum bisa dibayar. Akun yang sama naik dari Gratis/Daftar menjadi VIP, riwayat dan pengaturan ikut.</p>
+        <article class="plan featured">
+          <div class="pname">VIP <span class="pill">upgrade akun</span></div>
+          <div class="price">Rp299 rb <small>sekali beli*</small></div>
+          <p class="pnote">*100 pembeli pertama, berlaku selamanya. Sesudah kuota habis: Rp49 rb/bulan atau Rp399 rb/tahun <span class="save">tahunan hemat 32%</span> dari 12× bulanan (Rp588 rb). Harga contoh.</p>
+          <ul>
+            <li>Tingkat penuh (model terbesar)</li>
+            <li>Prioritas saat layanan ramai</li>
+            <li>Batas pemakaian jauh lebih besar</li>
+            <li>Riwayat &amp; pengaturan tersimpan di akun</li>
+          </ul>
+          <button type="button" class="btn" data-upgrade="vip">Upgrade ke VIP (contoh)</button>
+          <div class="notice warn" id="notice-vip" role="alert" hidden></div>
+        </article>
+        <div class="card" style="margin-top:10px">
+          <h3>Alurnya nanti</h3>
+          <ol class="tight">
+            <li><strong>Daftar akun gratis</strong> (menu Daftar Akun).</li>
+            <li><strong>Pilih upgrade VIP</strong> dari akun yang sama.</li>
+            <li><strong>Bayar lewat QRIS</strong> (menu Cara Bayar QRIS).</li>
+            <li><strong>Status akun berubah jadi VIP</strong> otomatis sesudah pembayaran terverifikasi.</li>
+          </ol>
+          <div class="row">
+            <button type="button" class="btn ghost" data-goto="panel-daftar">Daftar Akun</button>
+            <button type="button" class="btn ghost" data-goto="panel-qris">Cara Bayar QRIS</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Upgrade VVIP -->
+    <section class="panel" id="panel-upgrade-vvip" role="tabpanel" aria-labelledby="tab-upgrade-vvip" hidden>
+      <div class="inner">
+        <h2>Upgrade ke VVIP</h2>
+        <p class="muted small">Contoh alur upgrade — belum aktif, belum bisa dibayar. VVIP adalah naik lagi dari VIP, tetap akun yang sama.</p>
+        <article class="plan featured">
+          <div class="pname">VVIP <span class="pill">upgrade dari VIP</span></div>
+          <div class="price">Rp599 rb <small>sekali beli*</small></div>
+          <p class="pnote">*100 pembeli pertama, berlaku selamanya. Sesudah kuota habis: Rp99 rb/bulan atau Rp799 rb/tahun <span class="save">tahunan hemat 33%</span> dari 12× bulanan (Rp1.188 rb). Harga contoh.</p>
+          <ul>
+            <li>Semua fitur VIP, tanpa kecuali</li>
+            <li>Prioritas tertinggi</li>
+            <li>Batas pemakaian terbesar</li>
+            <li>Dukungan langsung + fitur baru lebih dulu</li>
+          </ul>
+          <button type="button" class="btn" data-upgrade="vvip">Upgrade ke VVIP (contoh)</button>
+          <div class="notice warn" id="notice-vvip" role="alert" hidden></div>
+        </article>
+        <div class="card" style="margin-top:10px">
+          <h3>Alurnya nanti</h3>
+          <ol class="tight">
+            <li><strong>Daftar akun gratis</strong>, lalu <strong>upgrade ke VIP</strong> dulu.</li>
+            <li><strong>Pilih upgrade VVIP</strong> dari akun VIP yang sama.</li>
+            <li><strong>Bayar lewat QRIS</strong>, status akun berubah jadi VVIP sesudah terverifikasi.</li>
+          </ol>
+          <div class="row">
+            <button type="button" class="btn ghost" data-goto="panel-upgrade-vip">Upgrade VIP dulu</button>
+            <button type="button" class="btn ghost" data-goto="panel-perbandingan">Bandingkan paket</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Perbandingan -->
+    <section class="panel" id="panel-perbandingan" role="tabpanel" aria-labelledby="tab-perbandingan" hidden>
+      <div class="inner">
+        <h2>Perbandingan paket</h2>
+        <p class="muted small">Satu akun yang sama, dibandingkan berdampingan. Rincian di menu Paket.</p>
+        <table>
+          <thead>
+            <tr><th scope="col">Fitur</th><th scope="col">Gratis</th><th scope="col">Daftar</th><th scope="col">VIP</th><th scope="col">VVIP</th></tr>
+          </thead>
+          <tbody>
+            <tr><th scope="row">Cara masuk</th><td>Tanpa akun</td><td>Daftar gratis</td><td>Upgrade akun</td><td>Dari VIP</td></tr>
+            <tr><th scope="row">Tingkat model</th><td>Ringan–menengah</td><td>Lebih tinggi</td><td>Penuh</td><td>Penuh + baru</td></tr>
+            <tr><th scope="row">Riwayat</th><td>Tidak</td><td>Ya</td><td>Ya</td><td>Ya</td></tr>
+            <tr><th scope="row">Batas pakai</th><td>Wajar harian</td><td>Lebih longgar</td><td>Jauh lebih besar</td><td>Terbesar</td></tr>
+            <tr><th scope="row">Prioritas</th><td>Biasa</td><td>Biasa</td><td>Prioritas</td><td>Tertinggi</td></tr>
+            <tr><th scope="row">Dukungan</th><td>Panduan umum</td><td>Panduan umum</td><td>Standar</td><td>Langsung</td></tr>
+            <tr><th scope="row">Harga*</th><td>Rp0</td><td>Rp0</td><td>49rb/bln · 399rb/thn <span class="save">hemat 32%</span></td><td>99rb/bln · 799rb/thn <span class="save">hemat 33%</span></td></tr>
+            <tr><th scope="row">100 pertama*</th><td>—</td><td>—</td><td>299rb sekali, selamanya</td><td>599rb sekali, selamanya</td></tr>
+          </tbody>
+        </table>
+        <p class="muted small" style="margin-top:8px">*Harga contoh (Rp), bukan final; pembayaran belum aktif. Hemat tahunan vs 12× bulanan: VIP 399 vs 588, VVIP 799 vs 1.188.</p>
+        <div class="row">
+          <button type="button" class="btn" data-goto="panel-upgrade-vip">Upgrade VIP</button>
+          <button type="button" class="btn ghost" data-goto="panel-upgrade-vvip">Upgrade VVIP</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Kuota 100 Pertama -->
+    <section class="panel" id="panel-kuota" role="tabpanel" aria-labelledby="tab-kuota" hidden>
+      <div class="inner">
+        <h2>Kuota 100 pembeli pertama</h2>
+        <p class="muted small">Aturan promonya: 100 pertama yang upgrade cukup sekali beli dan berlaku selamanya. Lewat dari itu, VIP/VVIP jadi langganan.</p>
+        <div class="quota" role="note" aria-label="Contoh sisa kuota">
+          <h3>Sekali beli, selamanya — untuk 100 pertama</h3>
+          <p class="small" style="margin:0">VIP <strong>Rp299 rb</strong> sekali beli · VVIP <strong>Rp599 rb</strong> sekali beli. Harga contoh, pembayaran belum aktif.</p>
+          <div class="bar" aria-hidden="true"><div></div></div>
+          <div class="qmeta"><span>Contoh sisa kuota: 73 dari 100</span><span>Contoh saja, bukan data asli</span></div>
+        </div>
+        <div class="card" style="margin-top:10px">
+          <h3>Sesudah kuota habis</h3>
+          <ul class="ticks">
+            <li>VIP: Rp49 rb/bulan atau Rp399 rb/tahun <span class="save">hemat 32%</span></li>
+            <li>VVIP: Rp99 rb/bulan atau Rp799 rb/tahun <span class="save">hemat 33%</span></li>
+            <li>Yang sudah beli di 100 pertama tetap selamanya, tidak ikut berubah jadi langganan.</li>
+          </ul>
+          <div class="row">
+            <button type="button" class="btn" data-goto="panel-upgrade-vip">Upgrade VIP</button>
+            <button type="button" class="btn ghost" data-goto="panel-upgrade-vvip">Upgrade VVIP</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Cara Bayar QRIS -->
+    <section class="panel" id="panel-qris" role="tabpanel" aria-labelledby="tab-qris" hidden>
+      <div class="inner">
+        <h2>Cara bayar pakai QRIS</h2>
+        <p class="muted small">Pembayaran upgrade nanti lewat QRIS merchant, supaya status akun bisa berubah otomatis sesudah pembayaran terverifikasi. Saat ini <strong>belum aktif</strong> — QRIS merchant sedang disiapkan.</p>
+        <div class="qris-box">
+          <strong>QRIS akan tampil di sini</strong>
+          Belum ada kode QR sungguhan di halaman contoh ini. Jangan transfer ke kode QR dari tempat lain mengatasnamakan layanan ini.
+        </div>
+        <div class="card">
+          <h3>Langkahnya nanti</h3>
+          <ol class="tight">
+            <li><strong>Daftar / masuk akun</strong> dulu, supaya pembayaran terhubung ke akunmu.</li>
+            <li><strong>Pilih upgrade</strong> VIP atau VVIP dari menu samping.</li>
+            <li><strong>Pindai QRIS</strong> yang tampil dengan e-wallet atau m-banking apa pun.</li>
+            <li><strong>Status akun berubah otomatis</strong> jadi VIP/VVIP sesudah pembayaran terverifikasi — tidak perlu kirim bukti transfer manual.</li>
+          </ol>
+          <div class="row">
+            <button type="button" class="btn ghost" data-goto="panel-daftar">Daftar Akun</button>
+            <button type="button" class="btn ghost" data-goto="panel-paket">Lihat Paket</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Daftar Akun -->
+    <section class="panel" id="panel-daftar" role="tabpanel" aria-labelledby="tab-daftar" hidden>
+      <div class="inner">
+        <h2>Daftar akun gratis</h2>
+        <p class="muted small">Contoh formulir daftar — akun sungguhan belum aktif, isian tidak dikirim atau disimpan di mana pun. Jangan masukkan kata sandi aslimu.</p>
+        <div class="card">
+          <form id="form-daftar" novalidate>
+            <div class="field">
+              <label for="daftar-nama">Nama</label>
+              <input type="text" id="daftar-nama" autocomplete="off" placeholder="Nama kamu">
+            </div>
+            <div class="field">
+              <label for="daftar-email">Email</label>
+              <input type="email" id="daftar-email" autocomplete="off" placeholder="nama@email.com">
+            </div>
+            <div class="field">
+              <label for="daftar-sandi">Kata sandi</label>
+              <input type="password" id="daftar-sandi" autocomplete="off" placeholder="Jangan pakai kata sandi asli — ini contoh saja">
+            </div>
+            <button type="submit" class="btn wide">Daftar akun gratis (contoh)</button>
+            <div class="notice warn" id="notice-daftar" role="alert" hidden></div>
+          </form>
+          <p class="small muted" style="margin:10px 0 0">Sudah punya akun nanti? <a href="#" data-goto="panel-masuk">Masuk di sini</a>.</p>
+        </div>
+        <div class="card">
+          <h3>Gunanya akun</h3>
+          <ul class="ticks">
+            <li>Riwayat &amp; pengaturan tersimpan</li>
+            <li>Tingkat model lebih tinggi terbuka</li>
+            <li>Bisa upgrade ke VIP, lalu VVIP, dari akun yang sama</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- Masuk -->
+    <section class="panel" id="panel-masuk" role="tabpanel" aria-labelledby="tab-masuk" hidden>
+      <div class="inner">
+        <h2>Masuk</h2>
+        <p class="muted small">Contoh formulir masuk — belum ada akun sungguhan untuk dimasuki, isian tidak dikirim atau disimpan di mana pun. Jangan masukkan kata sandi aslimu.</p>
+        <div class="card">
+          <form id="form-masuk" novalidate>
+            <div class="field">
+              <label for="masuk-email">Email</label>
+              <input type="email" id="masuk-email" autocomplete="off" placeholder="nama@email.com">
+            </div>
+            <div class="field">
+              <label for="masuk-sandi">Kata sandi</label>
+              <input type="password" id="masuk-sandi" autocomplete="off" placeholder="Jangan pakai kata sandi asli — ini contoh saja">
+            </div>
+            <button type="submit" class="btn wide">Masuk (contoh)</button>
+            <div class="notice warn" id="notice-masuk" role="alert" hidden></div>
+          </form>
+          <p class="small muted" style="margin:10px 0 0">Belum punya akun? <a href="#" data-goto="panel-daftar">Daftar gratis di sini</a>. Tanpa akun pun tingkat gratis tetap bisa dipakai.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Akun Saya -->
+    <section class="panel" id="panel-akun-saya" role="tabpanel" aria-labelledby="tab-akun-saya" hidden>
+      <div class="inner">
+        <h2>Akun saya</h2>
+        <p class="muted small">Contoh tampilan halaman akun. Kamu sekarang belum masuk akun apa pun.</p>
+        <div class="card">
+          <div class="row" style="align-items:center">
+            <div class="avatar" aria-hidden="true">?</div>
+            <div style="flex:1;min-width:180px">
+              <strong>Tamu — belum masuk</strong>
+              <div class="muted small">Paket sekarang: Gratis, tanpa akun</div>
+            </div>
+            <span class="pill soft">Contoh tampilan</span>
+          </div>
+          <dl class="specs" style="margin-top:8px">
+            <div><dt>Status paket</dt><dd>Gratis</dd></div>
+            <div><dt>Riwayat tersimpan</dt><dd>Tidak — perlu akun</dd></div>
+            <div><dt>Tingkat model</dt><dd id="akun-tingkat">Mengikuti deteksi perangkat</dd></div>
+            <div><dt>Upgrade berikutnya</dt><dd>Daftar gratis → VIP → VVIP</dd></div>
+          </dl>
+          <div class="row" style="margin-top:10px">
+            <button type="button" class="btn" data-goto="panel-daftar">Daftar Akun</button>
+            <button type="button" class="btn ghost" data-goto="panel-masuk">Masuk</button>
+          </div>
+        </div>
+        <div class="card">
+          <h3>Naik tingkat dari akun yang sama</h3>
+          <p class="small muted">Sesudah akun aktif nanti, upgrade VIP/VVIP dilakukan dari halaman ini dan status di atas berubah mengikuti paketmu. Sekarang masih contoh desain.</p>
+          <div class="row">
+            <button type="button" class="btn ghost" data-goto="panel-upgrade-vip">Upgrade VIP</button>
+            <button type="button" class="btn ghost" data-goto="panel-upgrade-vvip">Upgrade VVIP</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Bantuan -->
+    <section class="panel" id="panel-bantuan" role="tabpanel" aria-labelledby="tab-bantuan" hidden>
+      <div class="inner">
+        <h2>Bantuan</h2>
+        <p class="muted small">Ketuk pertanyaan untuk membuka jawabannya.</p>
+        <details>
+          <summary>Apakah benar-benar gratis tanpa daftar?</summary>
+          <p>Ya, tingkat ringan dan menengah jalan di perangkatmu sendiri tanpa akun. Model diunduh sekali ke cache browser, sesudah itu tidak perlu unduh ulang.</p>
+        </details>
+        <details>
+          <summary>Kenapa jawaban modelnya lambat / sederhana?</summary>
+          <p>Model yang jalan di HP/PC biasa memang kecil supaya muat. Spek rendah atau tanpa WebGPU membuatnya lebih lambat. Turunkan tingkat di menu Perangkat &amp; Tingkat kalau terlalu berat.</p>
+        </details>
+        <details>
+          <summary>Apakah teks saya dikirim ke server?</summary>
+          <p>Tidak. Pertanyaan dan jawaban diproses di browser perangkat ini. Yang diunduh hanya berkas modelnya dari penyedia model open-source.</p>
+        </details>
+        <details>
+          <summary>Kenapa daftar akun dan upgrade belum bisa?</summary>
+          <p>Bagian akun, VIP/VVIP, dan pembayaran QRIS masih contoh desain. QRIS merchant sedang disiapkan; sesudah aktif, upgrade dilakukan dari akun yang sama dan status berubah otomatis sesudah pembayaran terverifikasi.</p>
+        </details>
+        <details>
+          <summary>Apa maksud 100 pembeli pertama sekali beli?</summary>
+          <p>100 pertama yang upgrade ke VIP (Rp299 rb) atau VVIP (Rp599 rb) berlaku selamanya tanpa langganan. Sesudah kuota habis berlaku harga bulanan/tahunan. Harga masih contoh.</p>
+        </details>
+        <details>
+          <summary>Perangkat saya tidak terdeteksi persis, kenapa?</summary>
+          <p>Browser membatasi spek yang boleh dibaca halaman web: RAM hanya perkiraan terbatas dan nama GPU kadang disembunyikan. Tingkat otomatis dipilih dari kemampuan yang terlihat, dan selalu bisa diganti manual.</p>
+        </details>
+      </div>
+    </section>
+
+    <!-- Info -->
+    <section class="panel" id="panel-info" role="tabpanel" aria-labelledby="tab-info" hidden>
+      <div class="inner">
+        <h2>Cara kerja &amp; catatan</h2>
+        <div class="card">
+          <h3>Isi menu samping</h3>
+          <ul class="tight">
+            <li><strong>Beranda</strong> — ringkasan perangkat, tingkat, dan paketmu.</li>
+            <li><strong>Coba Model</strong> — jalankan modelnya langsung di HP/PC ini.</li>
+            <li><strong>Perangkat &amp; Tingkat</strong> — spek terdeteksi + pilihan ringan, menengah, penuh.</li>
+            <li><strong>Paket, Upgrade VIP/VVIP, Perbandingan</strong> — alur satu akun naik tingkat dan harganya.</li>
+            <li><strong>Kuota 100 Pertama &amp; Cara Bayar QRIS</strong> — aturan promo dan langkah pembayaran.</li>
+            <li><strong>Daftar Akun, Masuk, Akun Saya</strong> — contoh tampilan akun.</li>
+            <li><strong>Bantuan</strong> — pertanyaan yang sering muncul.</li>
+          </ul>
+          <h3 style="margin-top:12px">Teknologi di baliknya</h3>
+          <p class="small" style="margin:0">Model berjalan memakai <a href="https://huggingface.co/docs/transformers.js" target="_blank" rel="noopener">Transformers.js</a> dan model open-source SmolLM2 dari Hugging Face, diunduh langsung ke browsermu. Kenapa bisa gratis: yang bekerja HP/PC pengguna sendiri, jadi biaya komputasi tidak menumpuk di satu server. Spek di bawah rekomendasi tetap bisa menjalankan tingkat di atasnya, hanya lebih lama.</p>
+        </div>
+      </div>
+    </section>
+  </div>
+</div>
+
+<script>
+(function(){
+  "use strict";
+
+  var TIERS = [
+    { id:"ringan", nama:"Ringan", untuk:"untuk HP",
+      model:"HuggingFaceTB/SmolLM2-135M-Instruct", param:"135 juta parameter",
+      unduh:"±100 MB", maxTokens:96, minRam:2, minCore:4,
+      desc:"Paling cepat dimuat, jawaban paling sederhana." },
+    { id:"menengah", nama:"Menengah", untuk:"untuk PC biasa / HP kuat",
+      model:"HuggingFaceTB/SmolLM2-360M-Instruct", param:"360 juta parameter",
+      unduh:"±200 MB", maxTokens:160, minRam:4, minCore:4,
+      desc:"Keseimbangan kecepatan dan kualitas." },
+    { id:"penuh", nama:"Penuh", untuk:"untuk spek kuat",
+      model:"HuggingFaceTB/SmolLM2-1.7B-Instruct", param:"1,7 miliar parameter",
+      unduh:"±1 GB", maxTokens:256, minRam:8, minCore:8,
+      desc:"Jawaban terbaik, unduhan dan proses paling berat." }
+  ];
+
+  var spec = { mobile:false, webgpu:false, gpuName:"", ram:null, cores:null, koneksi:"" };
+  var autoTier = "ringan";
+  var selectedTier = "ringan";
+  var manual = false;
+  var generator = null;
+  var loadedTier = null;
+  var busy = false;
+
+  function $(id){ return document.getElementById(id); }
+  function tierById(id){ for (var i=0;i<TIERS.length;i++) if (TIERS[i].id===id) return TIERS[i]; return TIERS[0]; }
+
+  /* ---------- Deteksi spek ---------- */
+  function detectBasics(){
+    var ua = navigator.userAgent || "";
+    var uaMobile = (navigator.userAgentData && typeof navigator.userAgentData.mobile === "boolean")
+      ? navigator.userAgentData.mobile : null;
+    spec.mobile = uaMobile !== null ? uaMobile : /Android|iPhone|iPad|iPod|Mobile/i.test(ua);
+    spec.cores = navigator.hardwareConcurrency || null;
+    spec.ram = (typeof navigator.deviceMemory === "number") ? navigator.deviceMemory : null;
+    var conn = navigator.connection;
+    if (conn && conn.effectiveType){
+      spec.koneksi = conn.effectiveType.toUpperCase() +
+        (conn.downlink ? " · ±" + conn.downlink + " Mbps" : "");
+    } else {
+      spec.koneksi = "Tidak dilaporkan browser";
+    }
+    $("sp-jenis").textContent = spec.mobile ? "HP / tablet" : "PC / laptop";
+    $("beranda-jenis").textContent = spec.mobile ? "HP / tablet" : "PC / laptop";
+    $("sp-ram").textContent = spec.ram ? "±" + spec.ram + " GB (batas laporan browser)" : "Tidak dilaporkan browser";
+    $("sp-core").textContent = spec.cores ? String(spec.cores) : "Tidak dilaporkan browser";
+    $("sp-koneksi").textContent = spec.koneksi;
+    $("sp-layar").textContent = window.screen.width + "×" + window.screen.height +
+      " · rasio piksel " + (window.devicePixelRatio || 1);
+  }
+
+  function detectWebGPU(){
+    if (!navigator.gpu){
+      spec.webgpu = false;
+      $("sp-webgpu").textContent = "Tidak ada — model jalan lewat CPU (WASM), lebih lambat";
+      $("sp-gpu").textContent = "Tidak terdeteksi";
+      finishDetection();
+      return;
+    }
+    navigator.gpu.requestAdapter().then(function(adapter){
+      if (!adapter){
+        spec.webgpu = false;
+        $("sp-webgpu").textContent = "Ada, tapi adapter tidak tersedia — model jalan lewat CPU (WASM)";
+        $("sp-gpu").textContent = "Tidak terdeteksi";
+        finishDetection();
+        return;
+      }
+      spec.webgpu = true;
+      $("sp-webgpu").textContent = "Ada — model jalan di GPU";
+      var info = adapter.info || {};
+      var name = [info.vendor, info.architecture, info.description].filter(Boolean).join(" · ");
+      spec.gpuName = name;
+      $("sp-gpu").textContent = name || "Ada, nama disembunyikan browser";
+      finishDetection();
+    }).catch(function(){
+      spec.webgpu = false;
+      $("sp-webgpu").textContent = "Gagal diperiksa — model akan dicoba lewat CPU (WASM)";
+      $("sp-gpu").textContent = "Tidak terdeteksi";
+      finishDetection();
+    });
+  }
+
+  function chooseAuto(){
+    var reasons = [];
+    var score = 0;
+    if (spec.webgpu){ score += 2; reasons.push("WebGPU ada, model bisa jalan di GPU"); }
+    else { reasons.push("WebGPU tidak ada, model jalan di CPU dan lebih lambat"); }
+    if (spec.cores){ if (spec.cores >= 8) score += 2; else if (spec.cores >= 4) score += 1;
+      reasons.push(spec.cores + " core CPU"); }
+    if (spec.ram){ if (spec.ram >= 8) score += 2; else if (spec.ram >= 4) score += 1;
+      reasons.push("RAM perkiraan ±" + spec.ram + " GB"); }
+    else { reasons.push("RAM tidak dilaporkan browser, jadi dianggap hati-hati"); }
+    if (spec.mobile){ score -= 2; reasons.push("perangkat HP/tablet"); }
+    else { reasons.push("perangkat PC/laptop"); }
+
+    if (score >= 5) autoTier = "penuh";
+    else if (score >= 2) autoTier = "menengah";
+    else autoTier = "ringan";
+    return reasons;
+  }
+
+  function finishDetection(){
+    var reasons = chooseAuto();
+    if (!manual) selectedTier = autoTier;
+    var t = tierById(autoTier);
+    $("alasan").innerHTML = "<strong>Tingkat otomatis: " + t.nama + ".</strong> Alasannya: " +
+      reasons.join("; ") + ". Ganti manual di sub-tab Pilih tingkat.";
+    $("beranda-mesin").textContent = spec.webgpu ? "GPU (WebGPU)" : "CPU (WASM)";
+    renderTiers();
+  }
+
+  /* ---------- Pilihan tingkat ---------- */
+  function renderTiers(){
+    var box = $("tiers");
+    box.innerHTML = "";
+    TIERS.forEach(function(t){
+      var b = document.createElement("button");
+      b.type = "button";
+      b.className = "tier";
+      b.setAttribute("role","radio");
+      b.setAttribute("aria-checked", t.id === selectedTier ? "true" : "false");
+      var pills = "";
+      if (t.id === autoTier) pills += ' <span class="pill">Otomatis</span>';
+      if (t.id === selectedTier && manual) pills += ' <span class="pill soft">Pilihan manual</span>';
+      b.innerHTML = '<span class="tname">' + t.nama + pills + '</span>' +
+        '<div class="tsub">' + t.untuk + '. ' + t.desc + '</div>' +
+        '<div class="tmeta">' + t.param + ' · unduhan pertama ' + t.unduh + '</div>';
+      b.addEventListener("click", function(){
+        selectedTier = t.id;
+        manual = (t.id !== autoTier);
+        renderTiers();
+      });
+      box.appendChild(b);
+    });
+    updateWarnings();
+  }
+
+  function belowRecommended(t){
+    var issues = [];
+    if (spec.ram && spec.ram < t.minRam) issues.push("RAM perkiraan ±" + spec.ram + " GB, di bawah rekomendasi ±" + t.minRam + " GB");
+    if (spec.cores && spec.cores < t.minCore) issues.push(spec.cores + " core CPU, di bawah rekomendasi " + t.minCore + " core");
+    if (!spec.webgpu) issues.push("tidak ada WebGPU, model berjalan di CPU (WASM)");
+    if (spec.mobile && t.id === "penuh") issues.push("tingkat penuh di HP biasanya sangat berat dan boros baterai");
+    return issues;
+  }
+
+  function updateWarnings(){
+    var t = tierById(selectedTier);
+    var warn = $("peringatan");
+    var issues = belowRecommended(t);
+    var order = { ringan:0, menengah:1, penuh:2 };
+    if (order[selectedTier] > order[autoTier] || issues.length){
+      warn.hidden = false;
+      warn.innerHTML = "<strong>Spek di bawah rekomendasi untuk tingkat " + t.nama + ".</strong> " +
+        (issues.length ? "Sebabnya: " + issues.join("; ") + ". " : "") +
+        "Tetap bisa dijalankan, tidak ditolak — hanya lebih lama, atau browser kehabisan memori.";
+    } else {
+      warn.hidden = true;
+      warn.innerHTML = "";
+    }
+    $("info-unduh").innerHTML = "<strong>Terpilih: " + t.nama + "</strong> · unduhan pertama " + t.unduh +
+      " ke cache browser · jawaban dibatasi ±" + t.maxTokens + " token per jalan.";
+    $("ringkas-tingkat").textContent = "Tingkat: " + t.nama +
+      (manual ? " (manual)" : " (otomatis)") + " · " + (spec.webgpu ? "GPU (WebGPU)" : "CPU (WASM)");
+    $("beranda-tingkat").textContent = t.nama + (manual ? " (pilihan manual)" : " (otomatis dari spek)");
+    $("akun-tingkat").textContent = t.nama + (manual ? " (manual)" : " (otomatis)");
+  }
+
+  /* ---------- Menjalankan model ---------- */
+  function setStatus(html){ $("status").innerHTML = html; }
+  function setBar(pct){ $("bar").style.width = Math.max(0, Math.min(100, pct)) + "%"; }
+
+  function loadLibrary(){
+    return import("https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.7.6");
+  }
+
+  function runModel(){
+    if (busy) return;
+    var prompt = $("prompt").value.trim();
+    if (!prompt){
+      $("galat").hidden = false;
+      $("galat").textContent = "Tulis dulu pertanyaan atau perintahnya, baru jalankan.";
+      return;
+    }
+    $("galat").hidden = true;
+    busy = true;
+    $("jalankan").disabled = true;
+    $("statistik").textContent = "";
+    var t = tierById(selectedTier);
+    var out = $("hasil");
+    out.classList.remove("empty");
+    out.textContent = "";
+    var loadMs = 0;
+
+    function fail(err){
+      busy = false;
+      $("jalankan").disabled = false;
+      setBar(0);
+      setStatus("Berhenti karena galat. Model tidak menghasilkan jawaban.");
+      var g = $("galat");
+      g.hidden = false;
+      g.innerHTML = "<strong>Gagal menjalankan tingkat " + t.nama + " di perangkat ini.</strong> " +
+        "Penyebab yang mungkin: koneksi putus saat mengunduh model (" + t.unduh + "), memori perangkat habis, " +
+        "atau browser tidak mendukungnya. Coba turunkan tingkatnya lalu jalankan lagi. " +
+        '<span class="mono" style="font-size:.8rem">(' + String(err && err.message ? err.message : err).slice(0,180) + ")</span>";
+      if (!out.textContent) { out.classList.add("empty"); out.textContent = "Belum ada hasil."; }
+    }
+
+    function generate(lib){
+      var genStart = performance.now();
+      setStatus("<strong>Model " + t.nama + " sedang menulis jawaban</strong> di " +
+        (spec.webgpu ? "GPU" : "CPU") + " perangkat ini… Di spek rendah ini bisa lama.");
+      var streamer = null;
+      try {
+        streamer = new lib.TextStreamer(generator.tokenizer, {
+          skip_prompt: true,
+          callback_function: function(text){ out.textContent += text; out.scrollTop = out.scrollHeight; }
+        });
+      } catch(e){ streamer = null; }
+      var messages = [
+        { role:"system", content:"Kamu asisten yang menjawab singkat dan jelas. Jawab dalam bahasa yang sama dengan pertanyaan pengguna." },
+        { role:"user", content: prompt }
+      ];
+      var opts = { max_new_tokens: t.maxTokens, do_sample: true, temperature: 0.7, top_p: 0.9 };
+      if (streamer) opts.streamer = streamer;
+      return generator(messages, opts).then(function(result){
+        var genMs = performance.now() - genStart;
+        if (!out.textContent.trim()){
+          var gt = result && result[0] && result[0].generated_text;
+          var last = Array.isArray(gt) ? gt[gt.length-1] : null;
+          out.textContent = (last && last.content) ? last.content : String(gt || "");
+        }
+        busy = false;
+        $("jalankan").disabled = false;
+        setBar(100);
+        setStatus("<strong>Selesai.</strong> Jawaban dibuat seluruhnya di perangkat ini, tanpa server inferensi.");
+        var chars = out.textContent.length;
+        $("statistik").textContent =
+          "Tingkat " + t.nama + " · " + (spec.webgpu ? "WebGPU" : "CPU/WASM") +
+          (loadMs ? " · memuat model " + (loadMs/1000).toFixed(1) + " detik" : " · model sudah termuat") +
+          " · menulis " + (genMs/1000).toFixed(1) + " detik · " + chars + " karakter" +
+          (genMs > 0 ? " (±" + Math.round(chars/(genMs/1000)) + " karakter/detik)" : "") + ".";
+      });
+    }
+
+    if (generator && loadedTier === selectedTier){
+      setBar(100);
+      loadLibrary().then(generate).catch(fail);
+      return;
+    }
+
+    setBar(2);
+    setStatus("<strong>Mengunduh &amp; memuat model " + t.nama + "</strong> (" + t.unduh +
+      " pada unduhan pertama) ke perangkat ini… Jangan tutup halaman ini.");
+    var fileProgress = {};
+    loadLibrary().then(function(lib){
+      if (lib.env) lib.env.allowLocalModels = false;
+      var loadStart = performance.now();
+      return lib.pipeline("text-generation", t.model, {
+        dtype: "q4",
+        device: spec.webgpu ? "webgpu" : "wasm",
+        progress_callback: function(p){
+          if (p && p.file && typeof p.progress === "number"){
+            fileProgress[p.file] = p.progress;
+            var vals = Object.keys(fileProgress).map(function(k){ return fileProgress[k]; });
+            var avg = vals.reduce(function(a,b){ return a+b; }, 0) / vals.length;
+            setBar(avg);
+            setStatus("<strong>Mengunduh model " + t.nama + "…</strong> " + Math.round(avg) +
+              "% · berkas: <span class=\"mono\" style=\"font-size:.82rem\">" + p.file + "</span>");
+          } else if (p && p.status === "ready"){
+            setBar(100);
+          }
+        }
+      }).then(function(pipe){
+        generator = pipe;
+        loadedTier = selectedTier;
+        loadMs = performance.now() - loadStart;
+        setBar(100);
+        return generate(lib);
+      });
+    }).catch(function(err){
+      if (spec.webgpu && !generator){
+        spec.webgpu = false;
+        $("sp-webgpu").textContent = "Ada, tapi gagal dipakai — model jalan lewat CPU (WASM), lebih lambat";
+        $("beranda-mesin").textContent = "CPU (WASM)";
+        setStatus("<strong>WebGPU gagal dipakai, mencoba lewat CPU…</strong> Ini akan lebih lambat, tapi tetap jalan di perangkat ini.");
+        renderTiers();
+        busy = false;
+        $("jalankan").disabled = false;
+        runModel();
+        return;
+      }
+      fail(err);
+    });
+  }
+
+  $("jalankan").addEventListener("click", runModel);
+  document.querySelectorAll(".chip").forEach(function(chip){
+    chip.addEventListener("click", function(){
+      $("prompt").value = chip.getAttribute("data-prompt");
+      $("prompt").focus();
+    });
+  });
+
+  /* ---------- Menu samping & panel ---------- */
+  function showPanel(panelId){
+    document.querySelectorAll(".panel").forEach(function(panel){
+      panel.hidden = panel.id !== panelId;
+      if (panel.id === panelId) panel.scrollTop = 0;
+    });
+    document.querySelectorAll(".navtab").forEach(function(tab){
+      tab.setAttribute("aria-selected", tab.getAttribute("data-panel") === panelId ? "true" : "false");
+    });
+  }
+  document.querySelectorAll(".navtab").forEach(function(tab){
+    tab.addEventListener("click", function(){ showPanel(tab.getAttribute("data-panel")); });
+  });
+  document.querySelectorAll("[data-goto]").forEach(function(el){
+    el.addEventListener("click", function(ev){
+      ev.preventDefault();
+      showPanel(el.getAttribute("data-goto"));
+    });
+  });
+
+  function showSub(group, targetId){
+    document.querySelectorAll('.subpane[data-subgroup="' + group + '"]').forEach(function(pane){
+      pane.hidden = pane.id !== targetId;
+    });
+    document.querySelectorAll('.subtab[data-subgroup="' + group + '"]').forEach(function(tab){
+      tab.setAttribute("aria-selected", tab.getAttribute("data-subtarget") === targetId ? "true" : "false");
+    });
+  }
+  document.querySelectorAll(".subtab").forEach(function(tab){
+    tab.addEventListener("click", function(){
+      showSub(tab.getAttribute("data-subgroup"), tab.getAttribute("data-subtarget"));
+    });
+  });
+
+  function showPlan(planId){
+    document.querySelectorAll("[data-plan-panel]").forEach(function(card){
+      card.hidden = card.getAttribute("data-plan-panel") !== planId;
+    });
+    document.querySelectorAll("[data-plan-tab]").forEach(function(tab){
+      tab.setAttribute("aria-selected", tab.getAttribute("data-plan-tab") === planId ? "true" : "false");
+    });
+  }
+  document.querySelectorAll("[data-plan-tab]").forEach(function(tab){
+    tab.addEventListener("click", function(){ showPlan(tab.getAttribute("data-plan-tab")); });
+  });
+
+  document.querySelectorAll('[role="tablist"]').forEach(function(list){
+    list.addEventListener("keydown", function(ev){
+      var vertical = list.getAttribute("aria-orientation") === "vertical";
+      var keys = vertical ? ["ArrowDown","ArrowUp","Home","End"] : ["ArrowRight","ArrowLeft","Home","End"];
+      if (keys.indexOf(ev.key) === -1) return;
+      var tabs = Array.prototype.slice.call(list.querySelectorAll('[role="tab"]'));
+      var i = tabs.indexOf(document.activeElement);
+      if (i === -1) return;
+      ev.preventDefault();
+      var fwd = vertical ? "ArrowDown" : "ArrowRight";
+      var next = ev.key === "Home" ? 0
+        : ev.key === "End" ? tabs.length - 1
+        : (i + (ev.key === fwd ? 1 : -1) + tabs.length) % tabs.length;
+      tabs[next].focus();
+      tabs[next].click();
+    });
+  });
+
+  /* ---------- Akun & upgrade (contoh desain) ---------- */
+  $("form-daftar").addEventListener("submit", function(ev){
+    ev.preventDefault();
+    var n = $("notice-daftar");
+    n.hidden = false;
+    n.innerHTML = "<strong>Belum aktif.</strong> Ini contoh formulir daftar akun — akun sungguhan belum bisa dibuat, dan isianmu tidak dikirim atau disimpan di mana pun. Tingkat gratis tetap bisa dipakai sekarang di menu Coba Model.";
+  });
+  $("form-masuk").addEventListener("submit", function(ev){
+    ev.preventDefault();
+    var n = $("notice-masuk");
+    n.hidden = false;
+    n.innerHTML = "<strong>Belum aktif.</strong> Ini contoh formulir masuk — belum ada akun sungguhan untuk dimasuki, dan isianmu tidak dikirim atau disimpan di mana pun.";
+  });
+
+  document.querySelectorAll("[data-upgrade]").forEach(function(btn){
+    btn.addEventListener("click", function(){
+      var kind = btn.getAttribute("data-upgrade");
+      var n = $(kind === "vip" ? "notice-vip" : "notice-vvip");
+      n.hidden = false;
+      n.innerHTML = kind === "vip"
+        ? "<strong>Upgrade ke VIP belum aktif.</strong> Ini contoh alurnya: daftar akun gratis dulu, lalu akun yang sama di-upgrade ke VIP dan bayar lewat QRIS. 100 pembeli pertama nanti sekali beli Rp299 rb berlaku selamanya; harga masih contoh dan pembayaran belum bisa dilakukan."
+        : "<strong>Upgrade ke VVIP belum aktif.</strong> Ini contoh alurnya: akun gratis → VIP → VVIP, tetap akun yang sama, bayar lewat QRIS. 100 pembeli pertama nanti sekali beli Rp599 rb berlaku selamanya; harga masih contoh dan pembayaran belum bisa dilakukan.";
+    });
+  });
+
+  document.querySelectorAll("[data-aksi]").forEach(function(btn){
+    btn.addEventListener("click", function(){
+      var aksi = btn.getAttribute("data-aksi");
+      if (aksi === "gratis"){
+        showPanel("panel-coba");
+        setStatus("<strong>Kamu memang sedang di paket Gratis.</strong> Tingkat ringan &amp; menengah sudah bisa dipakai sekarang, tanpa akun — tulis pertanyaan lalu tekan tombol jalankan.");
+      } else if (aksi === "daftar"){
+        showPanel("panel-daftar");
+      } else if (aksi === "vip"){
+        showPanel("panel-upgrade-vip");
+      } else if (aksi === "vvip"){
+        showPanel("panel-upgrade-vvip");
+      }
+    });
+  });
+
+  /* ---------- Mulai ---------- */
+  detectBasics();
+  renderTiers();
+  detectWebGPU();
+})();
+</script>
+</body>
+</html>
