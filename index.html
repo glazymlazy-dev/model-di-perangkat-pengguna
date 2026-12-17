@@ -467,8 +467,8 @@
 
       <div class="menu-group">Paket &amp; Upgrade</div>
       <button type="button" class="navtab" role="tab" id="tab-paket" aria-controls="panel-paket" aria-selected="false" data-panel="panel-paket">Paket</button>
-      <button type="button" class="navtab" role="tab" id="tab-upgrade-vip" aria-controls="panel-upgrade-vip" aria-selected="false" data-panel="panel-upgrade-vip">Upgrade VIP <span class="tag">QRIS belum</span></button>
-      <button type="button" class="navtab" role="tab" id="tab-upgrade-vvip" aria-controls="panel-upgrade-vvip" aria-selected="false" data-panel="panel-upgrade-vvip">Upgrade VVIP <span class="tag">QRIS belum</span></button>
+      <button type="button" class="navtab" role="tab" id="tab-upgrade-vip" aria-controls="panel-upgrade-vip" aria-selected="false" data-panel="panel-upgrade-vip">Upgrade VIP <span class="tag">QRIS aktif</span></button>
+      <button type="button" class="navtab" role="tab" id="tab-upgrade-vvip" aria-controls="panel-upgrade-vvip" aria-selected="false" data-panel="panel-upgrade-vvip">Upgrade VVIP <span class="tag">QRIS aktif</span></button>
       <button type="button" class="navtab" role="tab" id="tab-perbandingan" aria-controls="panel-perbandingan" aria-selected="false" data-panel="panel-perbandingan">Perbandingan</button>
       <button type="button" class="navtab" role="tab" id="tab-kuota" aria-controls="panel-kuota" aria-selected="false" data-panel="panel-kuota">Kuota 100 Pertama</button>
       <button type="button" class="navtab" role="tab" id="tab-qris" aria-controls="panel-qris" aria-selected="false" data-panel="panel-qris">Cara Bayar QRIS</button>
@@ -477,7 +477,7 @@
       <button type="button" class="navtab" role="tab" id="tab-bantuan" aria-controls="panel-bantuan" aria-selected="false" data-panel="panel-bantuan">Bantuan</button>
       <button type="button" class="navtab" role="tab" id="tab-info" aria-controls="panel-info" aria-selected="false" data-panel="panel-info">Info</button>
     </nav>
-    <div class="side-foot">Posisi kamu: <strong id="side-posisi">Gratis Tanpa Akun</strong><br><strong>Gratis Pakai Akun</strong> lebih bagus (daftar gratis, akun sungguhan aktif). Pembayaran QRIS belum aktif.</div>
+    <div class="side-foot">Posisi kamu: <strong id="side-posisi">Gratis Tanpa Akun</strong><br><strong>Gratis Pakai Akun</strong> lebih bagus (daftar gratis, akun sungguhan aktif). Pembayaran QRIS GARASI aktif, nominal unik, batas bayar 1 jam.</div>
   </aside>
 
   <button type="button" class="backdrop" id="menu-backdrop" aria-label="Tutup menu samping" tabindex="-1"></button>
@@ -549,7 +549,7 @@
           <button type="button" data-goto="panel-stt"><strong>Alat</strong><span>Suara, terjemahan, hapus latar, dll.</span></button>
           <button type="button" data-goto="panel-paket"><strong>Paket</strong><span>Gratis Tanpa Akun, Gratis Pakai Akun, VIP, VVIP</span></button>
         </div>
-        <div class="notice warn"><strong>Status jujur:</strong> menu model (Teks, Gambar, Video, Musik, Alat) terpasang mengikuti API resmi dan file model terverifikasi ada pada 17 Des 2026; model gambar/video/musik besar belum teruji generate di perangkat nyata dan bisa gagal di sebagian perangkat; tingkat ringan SDXS (gambar) tetap dipakai (LCM-tiny-SD dites putaran 3: 206 detik CPU dan hasil lebih jelek, jadi tidak dipakai), musik ringan sekarang Stable Audio 3 Small Music, teks Penuh sekarang Qwen3-1.7B, suara utama Supertonic-3, dan suara ke teks Whisper-small — terbukti di tes CPU putaran 3 pada 17 Des 2026, tapi belum teruji di browser nyata. Video tetap Wan saja tanpa tingkat ringan. Unduhan pertama tiap model ditampilkan di menunya, yang terbesar FLUX.3 Klein ±13,1 GB. <strong>Akun sungguhan sudah aktif:</strong> daftar, masuk pakai nama pengguna, dan penghitungan pengguna terdaftar jalan dari database (akun developer tidak dihitung). <strong>Yang belum aktif:</strong> pembayaran QRIS — upgrade VIP/VVIP baru mencatat minat, tingkat tidak berubah tanpa pembayaran terverifikasi. <span class="mono" style="font-size:.78rem">cari-model-baru-20261217</span></div>
+        <div class="notice warn"><strong>Status jujur:</strong> menu model (Teks, Gambar, Video, Musik, Alat) terpasang mengikuti API resmi dan file model terverifikasi ada pada 17 Des 2026; model gambar/video/musik besar belum teruji generate di perangkat nyata dan bisa gagal di sebagian perangkat; tingkat ringan SDXS (gambar) tetap dipakai (LCM-tiny-SD dites putaran 3: 206 detik CPU dan hasil lebih jelek, jadi tidak dipakai), musik ringan sekarang Stable Audio 3 Small Music, teks Penuh sekarang Qwen3-1.7B, suara utama Supertonic-3, dan suara ke teks Whisper-small — terbukti di tes CPU putaran 3 pada 17 Des 2026, tapi belum teruji di browser nyata. Video tetap Wan saja tanpa tingkat ringan. Unduhan pertama tiap model ditampilkan di menunya, yang terbesar FLUX.3 Klein ±13,1 GB. <strong>Akun sungguhan sudah aktif:</strong> daftar, masuk pakai nama pengguna, dan penghitungan pengguna terdaftar jalan dari database (akun developer tidak dihitung). <strong>Pembayaran QRIS GARASI sudah aktif</strong> dengan nominal unik dan batas bayar 1 jam; tingkat berubah sesudah verifikasi manual dari mutasi. <span class="mono" style="font-size:.78rem">cari-model-baru-20261217</span></div>
       </div>
     </section>
 
@@ -1039,7 +1039,7 @@ Bernyanyi sampai senja</textarea>
             <div class="bar" aria-hidden="true"><div class="fill"></div></div>
             <div class="qmeta"><span data-stat-kuota>Sisa kuota: … dari 100</span><span>Data asli dari database akun; akun developer tidak dihitung</span></div>
           </div>
-          <div class="notice warn"><strong>Akun sudah aktif, pembayaran belum.</strong> Daftar/masuk pakai nama pengguna dan penghitungan pengguna terdaftar jalan sungguhan (akun developer tidak dihitung). Upgrade VIP/VVIP baru mencatat minat karena QRIS belum aktif; harga masih contoh.</div>
+          <div class="notice warn"><strong>Akun dan pembayaran QRIS sudah aktif.</strong> Daftar/masuk pakai nama pengguna, penghitungan pengguna terdaftar jalan sungguhan (akun developer tidak dihitung). Upgrade VIP/VVIP bayar QRIS GARASI dengan nominal unik 1-999 rupiah, batas 1 jam, verifikasi manual dari mutasi.</div>
           <div class="row">
             <button type="button" class="btn" data-goto="panel-upgrade-vip">Lihat Upgrade VIP</button>
             <button type="button" class="btn ghost" data-goto="panel-perbandingan">Bandingkan paket</button>
@@ -1085,7 +1085,7 @@ Bernyanyi sampai senja</textarea>
           <article class="plan featured" data-plan-panel="vip">
             <div class="pname">VIP <span class="pill">upgrade akun</span></div>
             <div class="price">Rp299 rb <small>sekali beli*</small></div>
-            <p class="pnote">*100 pertama, berlaku selamanya. Sesudah kuota habis: Rp49 rb/bulan atau Rp399 rb/tahun <span class="save">tahunan hemat 32%</span> dari 12× bulanan (Rp588 rb). Harga contoh.</p>
+            <p class="pnote">*100 pertama, berlaku selamanya. Sesudah kuota habis: Rp49 rb/bulan atau Rp399 rb/tahun <span class="save">tahunan hemat 32%</span> dari 12× bulanan (Rp588 rb). Nominal unik 1-999 rupiah ditambahkan saat order.</p>
             <ul>
               <li>Semua fitur Gratis Pakai Akun</li>
               <li>Tingkat Penuh (model terbesar), di atas tingkat Menengah akun gratis</li>
@@ -1099,7 +1099,7 @@ Bernyanyi sampai senja</textarea>
           <article class="plan" data-plan-panel="vvip" hidden>
             <div class="pname">VVIP <span class="pill">upgrade dari VIP</span></div>
             <div class="price">Rp599 rb <small>sekali beli*</small></div>
-            <p class="pnote">*100 pertama, berlaku selamanya. Sesudah kuota habis: Rp99 rb/bulan atau Rp799 rb/tahun <span class="save">tahunan hemat 33%</span> dari 12× bulanan (Rp1.188 rb). Harga contoh.</p>
+            <p class="pnote">*100 pertama, berlaku selamanya. Sesudah kuota habis: Rp99 rb/bulan atau Rp799 rb/tahun <span class="save">tahunan hemat 33%</span> dari 12× bulanan (Rp1.188 rb). Nominal unik 1-999 rupiah ditambahkan saat order.</p>
             <ul>
               <li>Semua fitur VIP, tanpa kecuali</li>
               <li>Prioritas tertinggi</li>
@@ -1116,27 +1116,28 @@ Bernyanyi sampai senja</textarea>
     <section class="panel" id="panel-upgrade-vip" role="tabpanel" aria-labelledby="tab-upgrade-vip" hidden>
       <div class="inner">
         <h2>Upgrade ke VIP</h2>
-        <p class="muted small">Alur upgrade dari akun yang sama menjadi VIP. QRIS belum aktif: tombol di bawah mencatat minat saja, tingkat belum berubah dan belum ada pembayaran.</p>
+        <p class="muted small">Alur upgrade dari akun yang sama menjadi VIP. QRIS GARASI sudah aktif dengan nominal unik. Tombol di bawah membuat order: bayar persis nominalnya (contoh VIP Rp299.123) dalam 1 jam, lalu verifikasi manual dari mutasi.</p>
         <article class="plan featured">
           <div class="pname">VIP <span class="pill">upgrade akun</span></div>
           <div class="price">Rp299 rb <small>sekali beli*</small></div>
-          <p class="pnote">*100 pembeli pertama, berlaku selamanya. Sesudah kuota habis: Rp49 rb/bulan atau Rp399 rb/tahun <span class="save">tahunan hemat 32%</span> dari 12× bulanan (Rp588 rb). Harga contoh.</p>
+          <p class="pnote">*100 pembeli pertama, berlaku selamanya. Sesudah kuota habis: Rp49 rb/bulan atau Rp399 rb/tahun <span class="save">tahunan hemat 32%</span> dari 12× bulanan (Rp588 rb). Nominal unik 1-999 rupiah ditambahkan saat order.</p>
           <ul>
             <li>Tingkat penuh (model terbesar)</li>
             <li>Prioritas saat layanan ramai</li>
             <li>Batas pemakaian jauh lebih besar</li>
             <li>Riwayat &amp; pengaturan tersimpan di akun</li>
           </ul>
-          <button type="button" class="btn" data-upgrade="vip">Catat minat upgrade VIP</button>
+          <button type="button" class="btn" data-upgrade="vip">Upgrade VIP — bayar QRIS</button>
           <div class="notice warn" id="notice-vip" role="alert" hidden></div>
+          <div class="card" data-order-box hidden></div>
         </article>
         <div class="card" style="margin-top:10px">
-          <h3>Alurnya nanti</h3>
+          <h3>Alurnya</h3>
           <ol class="tight">
             <li><strong>Daftar akun gratis</strong> — jadi Gratis Pakai Akun (lewat tombol Akun Saya di bar kanan atas).</li>
             <li><strong>Pilih upgrade VIP</strong> dari akun yang sama.</li>
-            <li><strong>Bayar lewat QRIS</strong> (menu Cara Bayar QRIS).</li>
-            <li><strong>Status akun berubah jadi VIP</strong> otomatis sesudah pembayaran terverifikasi.</li>
+            <li><strong>Bayar lewat QRIS GARASI</strong> persis nominal unik ordermu dalam 1 jam, lalu tekan Saya sudah bayar.</li>
+            <li><strong>Status akun berubah jadi VIP</strong> sesudah pembayaran terverifikasi manual dari mutasi.</li>
           </ol>
           <div class="row">
             <button type="button" class="btn ghost" data-goto="panel-daftar">Daftar Akun</button>
@@ -1150,22 +1151,23 @@ Bernyanyi sampai senja</textarea>
     <section class="panel" id="panel-upgrade-vvip" role="tabpanel" aria-labelledby="tab-upgrade-vvip" hidden>
       <div class="inner">
         <h2>Upgrade ke VVIP</h2>
-        <p class="muted small">Alur upgrade naik lagi dari VIP ke VVIP, tetap akun yang sama. QRIS belum aktif: tombol di bawah mencatat minat saja, tingkat belum berubah dan belum ada pembayaran.</p>
+        <p class="muted small">Alur upgrade naik lagi dari VIP ke VVIP, tetap akun yang sama. QRIS GARASI sudah aktif dengan nominal unik. Tombol di bawah membuat order: bayar persis nominalnya (contoh VIP Rp299.123) dalam 1 jam, lalu verifikasi manual dari mutasi.</p>
         <article class="plan featured">
           <div class="pname">VVIP <span class="pill">upgrade dari VIP</span></div>
           <div class="price">Rp599 rb <small>sekali beli*</small></div>
-          <p class="pnote">*100 pembeli pertama, berlaku selamanya. Sesudah kuota habis: Rp99 rb/bulan atau Rp799 rb/tahun <span class="save">tahunan hemat 33%</span> dari 12× bulanan (Rp1.188 rb). Harga contoh.</p>
+          <p class="pnote">*100 pembeli pertama, berlaku selamanya. Sesudah kuota habis: Rp99 rb/bulan atau Rp799 rb/tahun <span class="save">tahunan hemat 33%</span> dari 12× bulanan (Rp1.188 rb). Nominal unik 1-999 rupiah ditambahkan saat order.</p>
           <ul>
             <li>Semua fitur VIP, tanpa kecuali</li>
             <li>Prioritas tertinggi</li>
             <li>Batas pemakaian terbesar</li>
             <li>Dukungan langsung + fitur baru lebih dulu</li>
           </ul>
-          <button type="button" class="btn" data-upgrade="vvip">Catat minat upgrade VVIP</button>
+          <button type="button" class="btn" data-upgrade="vvip">Upgrade VVIP — bayar QRIS</button>
           <div class="notice warn" id="notice-vvip" role="alert" hidden></div>
+          <div class="card" data-order-box hidden></div>
         </article>
         <div class="card" style="margin-top:10px">
-          <h3>Alurnya nanti</h3>
+          <h3>Alurnya</h3>
           <ol class="tight">
             <li><strong>Daftar akun gratis</strong> (Gratis Pakai Akun), lalu <strong>upgrade ke VIP</strong> dulu.</li>
             <li><strong>Pilih upgrade VVIP</strong> dari akun VIP yang sama.</li>
@@ -1202,7 +1204,7 @@ Bernyanyi sampai senja</textarea>
             <tr><th scope="row">100 pertama*</th><td>—</td><td>—</td><td>299rb sekali, selamanya</td><td>599rb sekali, selamanya</td></tr>
           </tbody>
         </table>
-        <p class="muted small" style="margin-top:8px">*Pengguna terdaftar sekarang: <strong data-stat-terdaftar>…</strong> (akun developer tidak dihitung). Harga contoh (Rp), bukan final; pembayaran QRIS belum aktif, upgrade baru mencatat minat. Hemat tahunan vs 12× bulanan: VIP 399 vs 588, VVIP 799 vs 1.188.</p>
+        <p class="muted small" style="margin-top:8px">*Pengguna terdaftar sekarang: <strong data-stat-terdaftar>…</strong> (akun developer tidak dihitung). Pembayaran QRIS GARASI aktif dengan nominal unik 1-999 rupiah, batas bayar 1 jam, verifikasi manual dari mutasi. Hemat tahunan vs 12× bulanan: VIP 399 vs 588, VVIP 799 vs 1.188.</p>
         <div class="row">
           <button type="button" class="btn" data-goto="panel-daftar">Daftar akun gratis</button>
           <button type="button" class="btn ghost" data-goto="panel-upgrade-vip">Upgrade VIP</button>
@@ -1218,7 +1220,7 @@ Bernyanyi sampai senja</textarea>
         <p class="muted small">Aturan promonya: 100 pertama yang upgrade cukup sekali beli dan berlaku selamanya. Lewat dari itu, VIP/VVIP jadi langganan.</p>
         <div class="quota" role="note" aria-label="Sisa kuota">
           <h3>Sekali beli, selamanya — untuk 100 pertama</h3>
-          <p class="small" style="margin:0">VIP <strong>Rp299 rb</strong> sekali beli · VVIP <strong>Rp599 rb</strong> sekali beli. Harga contoh, pembayaran belum aktif.</p>
+          <p class="small" style="margin:0">VIP <strong>Rp299 rb</strong> sekali beli · VVIP <strong>Rp599 rb</strong> sekali beli. Bayar lewat QRIS GARASI dengan nominal unik, batas 1 jam.</p>
           <div class="bar" aria-hidden="true"><div class="fill"></div></div>
           <div class="qmeta"><span data-stat-kuota>Sisa kuota: … dari 100</span><span>Data asli dari database akun; akun developer tidak dihitung</span></div>
         </div>
@@ -1241,18 +1243,19 @@ Bernyanyi sampai senja</textarea>
     <section class="panel" id="panel-qris" role="tabpanel" aria-labelledby="tab-qris" hidden>
       <div class="inner">
         <h2>Cara bayar pakai QRIS</h2>
-        <p class="muted small">Pembayaran upgrade nanti lewat QRIS merchant, supaya status akun bisa berubah otomatis sesudah pembayaran terverifikasi. Saat ini <strong>belum aktif</strong> — QRIS merchant sedang disiapkan.</p>
+        <p class="muted small">Pembayaran upgrade lewat <strong>QRIS GoPay Merchant GARASI</strong> dengan nominal unik 1-999 rupiah (contoh VIP Rp299.123, VVIP Rp599.456). Batas bayar <strong>1 jam</strong> sejak order dibuat; lewat itu order kedaluwarsa dan nominalnya bebas lagi. Verifikasi manual dari mutasi, tingkat berubah sesudah terverifikasi.</p>
         <div class="qris-box">
-          <strong>QRIS akan tampil di sini</strong>
-          Belum ada kode QR sungguhan di halaman ini. Jangan transfer ke kode QR dari tempat lain mengatasnamakan layanan ini.
+          <img src="qris-garasi.jpg" alt="QRIS GoPay Merchant GARASI" style="max-width:360px;width:100%;height:auto;display:block;margin:0 auto">
+          <p class="small" style="margin:8px 0 0">Jangan bayar sebelum membuat order dari tombol upgrade, dan bayar persis nominal unik ordermu, jangan dibulatkan.</p>
         </div>
+        <div class="card" data-order-box hidden></div>
         <div class="card">
-          <h3>Langkahnya nanti</h3>
+          <h3>Langkahnya</h3>
           <ol class="tight">
             <li><strong>Daftar / masuk akun</strong> dulu, supaya pembayaran terhubung ke akunmu.</li>
             <li><strong>Pilih upgrade</strong> VIP atau VVIP dari menu samping.</li>
-            <li><strong>Pindai QRIS</strong> yang tampil dengan e-wallet atau m-banking apa pun.</li>
-            <li><strong>Status akun berubah otomatis</strong> jadi VIP/VVIP sesudah pembayaran terverifikasi — tidak perlu kirim bukti transfer manual.</li>
+            <li><strong>Pindai QRIS GARASI</strong> dengan e-wallet atau m-banking apa pun, bayar persis nominal uniknya dalam 1 jam.</li>
+            <li>Tekan <strong>Saya sudah bayar</strong>, lalu <strong>status berubah jadi VIP/VVIP sesudah verifikasi manual</strong> dari mutasi.</li>
           </ol>
           <div class="row">
             <button type="button" class="btn ghost" data-goto="panel-daftar">Daftar Akun</button>
@@ -1348,6 +1351,17 @@ Bernyanyi sampai senja</textarea>
           <div class="notice warn" id="notice-akun" role="alert" hidden></div>
         </div>
         <div class="card">
+          <h3>Verifikasi pembayaran QRIS (developer)</h3>
+          <p class="small muted">Khusus developer benisatiaw2 dan mirai. Cek mutasi GoPay Merchant GARASI, isi nominal persis yang masuk (contoh 299123), lalu verifikasi. Akun pembeli langsung naik tingkat dan dapat slot 100 pertama. Akun developer tidak dihitung kuota 100.</p>
+          <div class="field"><label for="verifikasi-nominal">Nominal persis dari mutasi</label>
+            <input type="text" id="verifikasi-nominal" inputmode="numeric" autocomplete="off" placeholder="mis. 299123"></div>
+          <div class="row">
+            <button type="button" class="btn" id="btn-verifikasi-bayar">Verifikasi &amp; naikkan tingkat</button>
+            <button type="button" class="btn ghost" id="btn-daftar-order">Lihat order aktif</button>
+          </div>
+          <div class="notice warn" id="notice-verifikasi" role="alert" hidden></div>
+        </div>
+        <div class="card">
           <h3>Klaim akun developer (sekali saja)</h3>
           <p class="small muted">Khusus Beni Satia (nama pengguna <strong>benisatiaw2</strong>, tanpa @) dan Mirai (<strong>mirai</strong>). Isi kode klaim sekali pakai yang diberikan pemilik, lalu atur kata sandimu sendiri di sini. Sesudah diklaim, masuk cukup pakai nama pengguna dan kata sandi itu. Akun developer membuka semua tingkat/menu untuk pengujian dan tidak dihitung pengunjung, pengguna terdaftar, maupun kuota 100.</p>
           <form id="form-klaim-developer" novalidate>
@@ -1363,7 +1377,7 @@ Bernyanyi sampai senja</textarea>
         </div>
         <div class="card">
           <h3>Naik tingkat dari akun yang sama</h3>
-          <p class="small muted">Daftar gratis dulu jadi Gratis Pakai Akun (tingkat Menengah, resolusi lebih tinggi, durasi lebih panjang, riwayat tersimpan). Upgrade VIP/VVIP dilakukan dari halaman ini. QRIS merchant belum aktif: tombol upgrade mencatat minat saja, tingkat belum berubah dan belum ada pembayaran sampai QRIS terverifikasi.</p>
+          <p class="small muted">Daftar gratis dulu jadi Gratis Pakai Akun (tingkat Menengah, resolusi lebih tinggi, durasi lebih panjang, riwayat tersimpan). Upgrade VIP/VVIP dilakukan dari halaman ini. QRIS GARASI aktif: tombol upgrade membuat order nominal unik, bayar persis dalam 1 jam, tingkat berubah sesudah verifikasi manual dari mutasi.</p>
           <div class="row">
             <button type="button" class="btn ghost" data-goto="panel-upgrade-vip">Upgrade VIP</button>
             <button type="button" class="btn ghost" data-goto="panel-upgrade-vvip">Upgrade VVIP</button>
@@ -1394,12 +1408,12 @@ Bernyanyi sampai senja</textarea>
           <p>Spek rendah atau tanpa WebGPU membuat jawaban lebih lambat. Turunkan tingkat di menu Perangkat &amp; Tingkat kalau terlalu berat.</p>
         </details>
         <details>
-          <summary>Kenapa upgrade VIP/VVIP belum bisa dibayar?</summary>
-          <p>Daftar dan masuk akun sudah aktif sungguhan pakai nama pengguna. Yang belum aktif hanya pembayaran QRIS: upgrade VIP/VVIP baru mencatat minat, dan status berubah sesudah pembayaran terverifikasi.</p>
+          <summary>Bagaimana cara bayar upgrade VIP/VVIP?</summary>
+          <p>Daftar dan masuk akun sudah aktif sungguhan pakai nama pengguna. Pembayaran QRIS GARASI sudah aktif dengan nominal unik, batas bayar 1 jam, dan verifikasi manual dari mutasi.</p>
         </details>
         <details>
           <summary>Apa maksud 100 pembeli pertama sekali beli?</summary>
-          <p>100 pertama yang upgrade ke VIP (Rp299 rb) atau VVIP (Rp599 rb) berlaku selamanya tanpa langganan. Sesudah kuota habis berlaku harga bulanan/tahunan. Harga masih contoh.</p>
+          <p>100 pertama yang upgrade ke VIP (Rp299 rb) atau VVIP (Rp599 rb) berlaku selamanya tanpa langganan. Sesudah kuota habis berlaku harga bulanan/tahunan. Nominal unik 1-999 rupiah ditambahkan saat order.</p>
         </details>
         <details>
           <summary>Menu Teks bisa untuk apa saja?</summary>
@@ -4308,6 +4322,140 @@ if (typeof module !== "undefined" && module.exports) {
   call("/api/me").then(function (d) {
     user = d.user || null; renderUser(); renderStats(d);
   }).catch(function () { renderUser(); });
+})();
+
+</script>
+<script>
+/* qris-nominal-unik-20261218 — QRIS statis GARASI + nominal unik 1-999.
+   Batas bayar 1 jam; sesudah itu order kedaluwarsa dan nominal bebas lagi.
+   Verifikasi manual dari mutasi oleh developer; tingkat berubah sesudahnya. */
+(function () {
+  "use strict";
+  var API = "https://model-akun-api.glazymlazy.workers.dev";
+  var KEY = "model-akun-token";
+  function $(id) { return document.getElementById(id); }
+  function token() { try { return localStorage.getItem(KEY); } catch (e) { return null; } }
+  function call(path, body) {
+    var headers = { "Content-Type": "application/json" };
+    if (token()) headers.Authorization = "Bearer " + token();
+    return fetch(API + path, {
+      method: body ? "POST" : "GET", headers: headers,
+      body: body ? JSON.stringify(body) : undefined,
+    }).then(function (r) { return r.json(); });
+  }
+  function rupiah(n) { return "Rp" + Number(n).toLocaleString("id-ID"); }
+  var timer = null;
+  function showOrder(order) {
+    document.querySelectorAll("[data-order-box]").forEach(function (box) {
+      if (!order) { box.hidden = true; box.innerHTML = ""; return; }
+      var sisa = Math.max(0, order.expires - Date.now());
+      var menit = Math.floor(sisa / 60000), detik = Math.floor((sisa % 60000) / 1000);
+      box.hidden = false;
+      box.innerHTML =
+        "<h3>Bayar " + order.tier.toUpperCase() + " lewat QRIS GARASI</h3>" +
+        '<img src="qris-garasi.jpg" alt="QRIS GoPay Merchant GARASI" style="max-width:320px;width:100%;height:auto;display:block;margin:8px auto">' +
+        '<p style="text-align:center;font-size:1.5em"><strong>' + rupiah(order.total_amount) + "</strong></p>" +
+        "<p>Bayar <strong>persis</strong> nominal itu, jangan dibulatkan. Tiga angka terakhir (" +
+        order.unique_code + ") adalah nominal unik ordermu, supaya pembayaranmu ketahuan dari mutasi.</p>" +
+        (order.status === "claimed"
+          ? "<p><strong>Menunggu verifikasi manual</strong> dari mutasi. Tingkatmu berubah sesudah terverifikasi.</p>"
+          : "<p>Batas bayar: <strong data-order-countdown>" + menit + " menit " + detik +
+            " detik</strong> lagi. Lewat 1 jam order kedaluwarsa dan nominal ini bebas dipakai order lain, jadi jangan bayar sesudah batasnya.</p>" +
+            '<div class="row"><button type="button" class="btn" data-claim-payment>Saya sudah bayar</button>' +
+            '<button type="button" class="btn ghost" data-copy-amount="' + order.total_amount + '">Salin nominal</button></div>') +
+        '<div class="notice warn" data-order-notice role="alert" hidden></div>';
+    });
+    boxWire();
+    if (timer) clearInterval(timer);
+    if (order && order.status === "pending") {
+      timer = setInterval(function () {
+        if (Date.now() >= order.expires) {
+          clearInterval(timer); showOrder(null);
+          document.querySelectorAll("#notice-vip,#notice-vvip").forEach(function (n) {
+            n.hidden = false;
+            n.textContent = "Order kedaluwarsa sesudah 1 jam dan nominalnya bebas lagi. Buat order baru untuk nominal baru.";
+          });
+          return;
+        }
+        var sisa = order.expires - Date.now();
+        var teks = Math.floor(sisa / 60000) + " menit " + Math.floor((sisa % 60000) / 1000) + " detik";
+        document.querySelectorAll("[data-order-countdown]").forEach(function (el) { el.textContent = teks; });
+      }, 1000);
+    }
+  }
+  function boxWire() {
+    document.querySelectorAll("[data-claim-payment]").forEach(function (btn) {
+      btn.onclick = function () {
+        btn.disabled = true;
+        call("/api/claim-payment", {}).then(function (d) {
+          if (d.ok) showOrder(d.order);
+          else { btn.disabled = false; alert(d.error || "Gagal."); }
+        }).catch(function () { btn.disabled = false; alert("Server akun tidak terjangkau."); });
+      };
+    });
+    document.querySelectorAll("[data-copy-amount]").forEach(function (btn) {
+      btn.onclick = function () {
+        var v = btn.getAttribute("data-copy-amount");
+        if (navigator.clipboard) navigator.clipboard.writeText(v);
+        btn.textContent = "Nominal tersalin: " + v;
+      };
+    });
+  }
+  // Ganti handler lama (catat minat) dengan buat order QRIS.
+  document.querySelectorAll("[data-upgrade]").forEach(function (btn) {
+    var clone = btn.cloneNode(true);
+    btn.parentNode.replaceChild(clone, btn);
+    clone.addEventListener("click", function () {
+      var kind = clone.getAttribute("data-upgrade");
+      var n = $(kind === "vip" ? "notice-vip" : "notice-vvip");
+      if (!token()) {
+        if (n) { n.hidden = false; n.textContent = "Daftar/masuk dulu, upgrade dilakukan dari akun yang sama."; }
+        return;
+      }
+      clone.disabled = true;
+      call("/api/request-upgrade", { tier: kind }).then(function (d) {
+        clone.disabled = false;
+        if (d.ok && d.order) { if (n) n.hidden = true; showOrder(d.order); }
+        else if (n) { n.hidden = false; n.textContent = d.pesan || d.error || "Gagal."; }
+      }).catch(function () {
+        clone.disabled = false;
+        if (n) { n.hidden = false; n.textContent = "Server akun tidak terjangkau."; }
+      });
+    });
+  });
+  // Panel verifikasi manual khusus developer.
+  var adminBtn = $("btn-verifikasi-bayar");
+  if (adminBtn) adminBtn.addEventListener("click", function () {
+    var input = $("verifikasi-nominal"), n = $("notice-verifikasi");
+    var amount = Number(String(input.value || "").replace(/[^0-9]/g, ""));
+    if (!amount) { n.hidden = false; n.textContent = "Isi nominal persis dari mutasi, contoh 299123."; return; }
+    adminBtn.disabled = true;
+    call("/api/admin/verify-payment", { total_amount: amount }).then(function (d) {
+      adminBtn.disabled = false;
+      n.hidden = false; n.textContent = d.pesan || d.error || "Gagal.";
+      n.className = "notice " + (d.ok ? "ok" : "warn");
+    }).catch(function () {
+      adminBtn.disabled = false; n.hidden = false; n.textContent = "Server akun tidak terjangkau.";
+    });
+  });
+  var listBtn = $("btn-daftar-order");
+  if (listBtn) listBtn.addEventListener("click", function () {
+    var n = $("notice-verifikasi");
+    call("/api/admin/orders", {}).then(function (d) {
+      n.hidden = false;
+      n.textContent = d.ok
+        ? (d.orders.length
+            ? d.orders.map(function (o) {
+                return o.username + " · " + o.tier.toUpperCase() + " · " + rupiah(o.total_amount) + " · " + o.status;
+              }).join("\n")
+            : "Tidak ada order aktif.")
+        : (d.error || "Gagal.");
+      n.style.whiteSpace = "pre-line";
+    }).catch(function () { n.hidden = false; n.textContent = "Server akun tidak terjangkau."; });
+  });
+  if (token()) {
+    call("/api/my-order").then(function (d) { if (d.ok && d.order) showOrder(d.order); }).catch(function () {});
+  }
 })();
 
 </script>
